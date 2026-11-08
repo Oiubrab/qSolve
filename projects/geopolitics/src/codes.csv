@@ -1,0 +1,1188 @@
+kind,code,gwno,y0,y1,note
+cow,100,100,,,
+cow,101,101,,,
+cow,110,110,,,
+cow,115,115,,,
+cow,130,130,,,
+cow,135,135,,,
+cow,140,140,,,
+cow,145,145,,,
+cow,150,150,,,
+cow,155,155,,,
+cow,160,160,,,
+cow,165,165,,,
+cow,2,2,,,
+cow,20,20,,,
+cow,200,200,,,
+cow,205,205,,,
+cow,210,210,,,
+cow,211,211,,,
+cow,212,212,,,
+cow,220,220,,,
+cow,221,221,,,
+cow,223,223,,,
+cow,225,225,,,
+cow,230,230,,,
+cow,232,232,,,
+cow,235,235,,,
+cow,255,260,,,"CoW: Germany from 1990 (G&W keeps the Federal Republic, 260)"
+cow,260,260,,,
+cow,265,265,,,
+cow,290,290,,,
+cow,305,305,,,
+cow,31,31,,,
+cow,310,310,,,
+cow,315,315,,,
+cow,316,316,,,
+cow,317,317,,,
+cow,325,325,,,
+cow,331,331,,,
+cow,338,338,,,
+cow,339,339,,,
+cow,340,340,,,
+cow,341,341,,,
+cow,343,343,,,
+cow,344,344,,,
+cow,345,340,,,"CoW: Yugoslavia continues as Serbia from 2006 (G&W starts Serbia, 340)"
+cow,345,345,,,
+cow,346,346,,,
+cow,347,347,,,
+cow,349,349,,,
+cow,350,350,,,
+cow,352,352,,,
+cow,355,355,,,
+cow,359,359,,,
+cow,360,360,,,
+cow,365,365,,,
+cow,366,366,,,
+cow,367,367,,,
+cow,368,368,,,
+cow,369,369,,,
+cow,370,370,,,
+cow,371,371,,,
+cow,372,372,,,
+cow,373,373,,,
+cow,375,375,,,
+cow,380,380,,,
+cow,385,385,,,
+cow,390,390,,,
+cow,395,395,,,
+cow,40,40,,,
+cow,402,402,,,
+cow,403,403,,,
+cow,404,404,,,
+cow,41,41,,,
+cow,411,411,,,
+cow,42,42,,,
+cow,420,420,,,
+cow,432,432,,,
+cow,433,433,,,
+cow,434,434,,,
+cow,435,435,,,
+cow,436,436,,,
+cow,437,437,,,
+cow,438,438,,,
+cow,439,439,,,
+cow,450,450,,,
+cow,451,451,,,
+cow,452,452,,,
+cow,461,461,,,
+cow,471,471,,,
+cow,475,475,,,
+cow,481,481,,,
+cow,482,482,,,
+cow,483,483,,,
+cow,484,484,,,
+cow,490,490,,,
+cow,500,500,,,
+cow,501,501,,,
+cow,51,51,,,
+cow,510,510,,,
+cow,511,511,,,
+cow,516,516,,,
+cow,517,517,,,
+cow,52,52,,,
+cow,520,520,,,
+cow,522,522,,,
+cow,53,53,,,
+cow,530,530,,,
+cow,531,531,,,
+cow,54,54,,,
+cow,540,540,,,
+cow,541,541,,,
+cow,55,55,,,
+cow,551,551,,,
+cow,552,552,,,
+cow,553,553,,,
+cow,56,56,,,
+cow,560,560,,,
+cow,565,565,,,
+cow,57,57,,,
+cow,570,570,,,
+cow,571,571,,,
+cow,572,572,,,
+cow,58,58,,,
+cow,580,580,,,
+cow,581,581,,,
+cow,590,590,,,
+cow,591,591,,,
+cow,60,60,,,
+cow,600,600,,,
+cow,615,615,,,
+cow,616,616,,,
+cow,620,620,,,
+cow,625,625,,,
+cow,626,626,,,
+cow,630,630,,,
+cow,640,640,,,
+cow,645,645,,,
+cow,651,651,,,
+cow,652,652,,,
+cow,660,660,,,
+cow,663,663,,,
+cow,666,666,,,
+cow,670,670,,,
+cow,678,678,,,
+cow,679,678,,,"CoW: Yemen from 1990 (G&W keeps the Arab Republic, 678)"
+cow,680,680,,,
+cow,690,690,,,
+cow,692,692,,,
+cow,694,694,,,
+cow,696,696,,,
+cow,698,698,,,
+cow,70,70,,,
+cow,700,700,,,
+cow,701,701,,,
+cow,702,702,,,
+cow,703,703,,,
+cow,704,704,,,
+cow,705,705,,,
+cow,710,710,,,
+cow,712,712,,,
+cow,713,713,,,
+cow,731,731,,,
+cow,732,732,,,
+cow,740,740,,,
+cow,750,750,,,
+cow,760,760,,,
+cow,770,770,,,
+cow,771,771,,,
+cow,775,775,,,
+cow,780,780,,,
+cow,781,781,,,
+cow,790,790,,,
+cow,80,80,,,
+cow,800,800,,,
+cow,811,811,,,
+cow,812,812,,,
+cow,816,816,,,
+cow,817,817,,,
+cow,820,820,,,
+cow,830,830,,,
+cow,835,835,,,
+cow,840,840,,,
+cow,850,850,,,
+cow,860,860,,,
+cow,90,90,,,
+cow,900,900,,,
+cow,91,91,,,
+cow,910,910,,,
+cow,92,92,,,
+cow,920,920,,,
+cow,93,93,,,
+cow,935,935,,,
+cow,94,94,,,
+cow,940,940,,,
+cow,946,970,,,CoW numbers Kiribati 946 (G&W 970)
+cow,947,973,,,CoW numbers Tuvalu 947 (G&W 973)
+cow,95,95,,,
+cow,950,950,,,
+cow,955,972,,,CoW numbers Tonga 955 (G&W 972)
+cow,970,971,,,CoW 970 is Nauru (G&W 971; G&W 970 is Kiribati)
+cow,983,983,,,
+cow,986,986,,,
+cow,987,987,,,
+cow,990,990,,,
+gw,100,100,,,
+gw,101,101,,,
+gw,110,110,,,
+gw,115,115,,,
+gw,130,130,,,
+gw,135,135,,,
+gw,140,140,,,
+gw,145,145,,,
+gw,150,150,,,
+gw,155,155,,,
+gw,160,160,,,
+gw,165,165,,,
+gw,2,2,,,
+gw,20,20,,,
+gw,200,200,,,
+gw,205,205,,,
+gw,210,210,,,
+gw,211,211,,,
+gw,212,212,,,
+gw,220,220,,,
+gw,221,221,,,
+gw,223,223,,,
+gw,225,225,,,
+gw,230,230,,,
+gw,232,232,,,
+gw,235,235,,,
+gw,260,260,,,
+gw,265,265,,,
+gw,290,290,,,
+gw,305,305,,,
+gw,31,31,,,
+gw,310,310,,,
+gw,315,315,,,
+gw,316,316,,,
+gw,317,317,,,
+gw,325,325,,,
+gw,331,331,,,
+gw,338,338,,,
+gw,339,339,,,
+gw,340,340,,,
+gw,341,341,,,
+gw,343,343,,,
+gw,344,344,,,
+gw,345,345,,,
+gw,346,346,,,
+gw,347,347,,,
+gw,349,349,,,
+gw,350,350,,,
+gw,352,352,,,
+gw,355,355,,,
+gw,359,359,,,
+gw,360,360,,,
+gw,365,365,,,
+gw,366,366,,,
+gw,367,367,,,
+gw,368,368,,,
+gw,369,369,,,
+gw,370,370,,,
+gw,371,371,,,
+gw,372,372,,,
+gw,373,373,,,
+gw,375,375,,,
+gw,380,380,,,
+gw,385,385,,,
+gw,390,390,,,
+gw,395,395,,,
+gw,396,396,,,
+gw,397,397,,,
+gw,40,40,,,
+gw,402,402,,,
+gw,403,403,,,
+gw,404,404,,,
+gw,41,41,,,
+gw,411,411,,,
+gw,42,42,,,
+gw,420,420,,,
+gw,432,432,,,
+gw,433,433,,,
+gw,434,434,,,
+gw,435,435,,,
+gw,436,436,,,
+gw,437,437,,,
+gw,438,438,,,
+gw,439,439,,,
+gw,450,450,,,
+gw,451,451,,,
+gw,452,452,,,
+gw,461,461,,,
+gw,471,471,,,
+gw,475,475,,,
+gw,481,481,,,
+gw,482,482,,,
+gw,483,483,,,
+gw,484,484,,,
+gw,490,490,,,
+gw,500,500,,,
+gw,501,501,,,
+gw,51,51,,,
+gw,510,510,,,
+gw,511,511,,,
+gw,516,516,,,
+gw,517,517,,,
+gw,52,52,,,
+gw,520,520,,,
+gw,522,522,,,
+gw,53,53,,,
+gw,530,530,,,
+gw,531,531,,,
+gw,54,54,,,
+gw,540,540,,,
+gw,541,541,,,
+gw,55,55,,,
+gw,551,551,,,
+gw,552,552,,,
+gw,553,553,,,
+gw,56,56,,,
+gw,560,560,,,
+gw,565,565,,,
+gw,57,57,,,
+gw,570,570,,,
+gw,571,571,,,
+gw,572,572,,,
+gw,58,58,,,
+gw,580,580,,,
+gw,581,581,,,
+gw,590,590,,,
+gw,591,591,,,
+gw,60,60,,,
+gw,600,600,,,
+gw,615,615,,,
+gw,616,616,,,
+gw,620,620,,,
+gw,625,625,,,
+gw,626,626,,,
+gw,630,630,,,
+gw,640,640,,,
+gw,645,645,,,
+gw,651,651,,,
+gw,652,652,,,
+gw,660,660,,,
+gw,663,663,,,
+gw,666,666,,,
+gw,670,670,,,
+gw,678,678,,,
+gw,680,680,,,
+gw,690,690,,,
+gw,692,692,,,
+gw,694,694,,,
+gw,696,696,,,
+gw,698,698,,,
+gw,70,70,,,
+gw,700,700,,,
+gw,701,701,,,
+gw,702,702,,,
+gw,703,703,,,
+gw,704,704,,,
+gw,705,705,,,
+gw,710,710,,,
+gw,711,711,,,
+gw,712,712,,,
+gw,713,713,,,
+gw,731,731,,,
+gw,732,732,,,
+gw,740,740,,,
+gw,750,750,,,
+gw,751,,,,"Hyderabad, 1947-1948: not in G&W's lists"
+gw,760,760,,,
+gw,770,770,,,
+gw,771,771,,,
+gw,775,775,,,
+gw,780,780,,,
+gw,781,781,,,
+gw,790,790,,,
+gw,80,80,,,
+gw,800,800,,,
+gw,811,811,,,
+gw,812,812,,,
+gw,816,816,,,
+gw,817,817,,,
+gw,820,820,,,
+gw,830,830,,,
+gw,835,835,,,
+gw,840,840,,,
+gw,850,850,,,
+gw,860,860,,,
+gw,90,90,,,
+gw,900,900,,,
+gw,91,91,,,
+gw,910,910,,,
+gw,92,92,,,
+gw,920,920,,,
+gw,93,93,,,
+gw,935,935,,,
+gw,94,94,,,
+gw,940,940,,,
+gw,95,95,,,
+gw,950,950,,,
+gw,970,970,,,
+gw,971,971,,,
+gw,972,972,,,
+gw,973,973,,,
+gw,983,983,,,
+gw,986,986,,,
+gw,987,987,,,
+gw,990,990,,,
+iso3,,,,,World Bank: no code
+iso3,ABW,,,,"territory or dependency, not a G&W state"
+iso3,AFE,,,,World Bank aggregate
+iso3,AFG,700,,,
+iso3,AFW,,,,World Bank aggregate
+iso3,AGO,540,,,
+iso3,AIA,,,,"territory or dependency, not a G&W state"
+iso3,ALB,339,,,
+iso3,AND,232,,,
+iso3,ANT,,,,"territory or dependency, not a G&W state"
+iso3,ARB,,,,World Bank aggregate
+iso3,ARE,696,,,
+iso3,ARG,160,,,
+iso3,ARM,371,,,
+iso3,ASM,,,,"territory or dependency, not a G&W state"
+iso3,ATF,,,,"territory or dependency, not a G&W state"
+iso3,ATG,58,,,
+iso3,AUS,900,,,
+iso3,AUT,305,,,
+iso3,AZE,373,,,
+iso3,BDI,516,,,
+iso3,BEL,211,,,
+iso3,BEN,434,,,
+iso3,BES,,,,"territory or dependency, not a G&W state"
+iso3,BFA,439,,,
+iso3,BGD,771,,,
+iso3,BGR,355,,,
+iso3,BHR,692,,,
+iso3,BHS,31,,,
+iso3,BIH,346,,,
+iso3,BLM,,,,"territory or dependency, not a G&W state"
+iso3,BLR,370,,,
+iso3,BLZ,80,,,
+iso3,BMU,,,,"territory or dependency, not a G&W state"
+iso3,BOL,145,,,
+iso3,BRA,140,,,
+iso3,BRB,53,,,
+iso3,BRN,835,,,
+iso3,BTN,760,,,
+iso3,BWA,571,,,
+iso3,CAF,482,,,
+iso3,CAN,20,,,
+iso3,CCK,,,,"territory or dependency, not a G&W state"
+iso3,CEB,,,,World Bank aggregate
+iso3,CHE,225,,,
+iso3,CHI,,,,"territory or dependency, not a G&W state"
+iso3,CHL,155,,,
+iso3,CHN,710,,,
+iso3,CIV,437,,,
+iso3,CMR,471,,,
+iso3,COD,490,,,
+iso3,COG,484,,,
+iso3,COK,,,,"territory or dependency, not a G&W state"
+iso3,COL,100,,,
+iso3,COM,581,,,
+iso3,CPV,402,,,
+iso3,CRI,94,,,
+iso3,CSK,315,,,Czechoslovakia (ISO 3166-3)
+iso3,CSS,,,,World Bank aggregate
+iso3,CUB,40,,,
+iso3,CUW,,,,"territory or dependency, not a G&W state"
+iso3,CXR,,,,"territory or dependency, not a G&W state"
+iso3,CYM,,,,"territory or dependency, not a G&W state"
+iso3,CYP,352,,,
+iso3,CZE,316,,,
+iso3,DDR,265,,,German Democratic Republic (ISO 3166-3)
+iso3,DEU,260,,,"Germany before 1990 is the Federal Republic (G&W 260); before 1945 Germany, 255"
+iso3,DJI,522,,,
+iso3,DMA,54,,,
+iso3,DNK,390,,,
+iso3,DOM,42,,,
+iso3,DZA,615,,,
+iso3,EAP,,,,World Bank aggregate
+iso3,EAR,,,,World Bank aggregate
+iso3,EAS,,,,World Bank aggregate
+iso3,EAT,510,,,"UN votes: Tanganyika, 1961-1963"
+iso3,EAZ,511,,,"UN votes: Zanzibar, 1963"
+iso3,ECA,,,,World Bank aggregate
+iso3,ECS,,,,World Bank aggregate
+iso3,ECU,130,,,
+iso3,EGY,651,,,
+iso3,EMU,,,,World Bank aggregate
+iso3,ERI,531,,,
+iso3,ESP,230,,,
+iso3,EST,366,,,
+iso3,ETH,530,,,
+iso3,EUU,,,,World Bank aggregate
+iso3,FCV,,,,World Bank aggregate
+iso3,FIN,375,,,
+iso3,FJI,950,,,
+iso3,FLK,,,,"territory or dependency, not a G&W state"
+iso3,FRA,220,,,
+iso3,FRO,,,,"territory or dependency, not a G&W state"
+iso3,FSM,987,,,
+iso3,G001,,,,IMF country group
+iso3,G080,,,,IMF country group
+iso3,G092,,,,IMF country group
+iso3,G110,,,,IMF country group
+iso3,G163,,,,IMF country group
+iso3,G200,,,,IMF country group
+iso3,G205,,,,IMF country group
+iso3,G400,,,,IMF country group
+iso3,G505,,,,IMF country group
+iso3,G603,,,,IMF country group
+iso3,G903,,,,IMF country group
+iso3,G998,,,,IMF country group
+iso3,GAB,481,,,
+iso3,GBR,200,,,
+iso3,GEO,372,,,
+iso3,GER,260,,,"UN votes: the Federal Republic of Germany, 1973-1989"
+iso3,GHA,452,,,
+iso3,GIB,,,,"territory or dependency, not a G&W state"
+iso3,GIN,438,,,
+iso3,GMB,420,,,
+iso3,GNB,404,,,
+iso3,GNQ,411,,,
+iso3,GRC,350,,,
+iso3,GRD,55,,,
+iso3,GRL,,,,"territory or dependency, not a G&W state"
+iso3,GTM,90,,,
+iso3,GUM,,,,"territory or dependency, not a G&W state"
+iso3,GUY,110,,,
+iso3,GX170,,,,IMF country group
+iso3,GX405,,,,IMF country group
+iso3,GX440,,,,IMF country group
+iso3,GX605,,,,IMF country group
+iso3,GX901,,,,IMF country group
+iso3,HKG,,,,Hong Kong and Macao: territories (Chinese since 1997 and 1999); their trade is not China's in these sources
+iso3,HND,91,,,
+iso3,HPC,,,,World Bank aggregate
+iso3,HRV,344,,,
+iso3,HTI,41,,,
+iso3,HUN,310,,,
+iso3,IBD,,,,World Bank aggregate
+iso3,IBT,,,,World Bank aggregate
+iso3,IDA,,,,World Bank aggregate
+iso3,IDB,,,,World Bank aggregate
+iso3,IDN,850,,,
+iso3,IDX,,,,World Bank aggregate
+iso3,IMN,,,,"territory or dependency, not a G&W state"
+iso3,IND,750,,,
+iso3,IOT,,,,"territory or dependency, not a G&W state"
+iso3,IRL,205,,,
+iso3,IRN,630,,,
+iso3,IRQ,645,,,
+iso3,ISL,395,,,
+iso3,ISR,666,,,
+iso3,ITA,325,,,
+iso3,JAM,51,,,
+iso3,JOR,663,,,
+iso3,JPN,740,,,
+iso3,KAZ,705,,,
+iso3,KEN,501,,,
+iso3,KGZ,703,,,
+iso3,KHM,811,,,
+iso3,KIR,970,,,
+iso3,KNA,60,,,
+iso3,KOR,732,,,
+iso3,KOS,347,,,IMF: Kosovo
+iso3,KWT,690,,,
+iso3,LAC,,,,World Bank aggregate
+iso3,LAO,812,,,
+iso3,LBN,660,,,
+iso3,LBR,450,,,
+iso3,LBY,620,,,
+iso3,LCA,56,,,
+iso3,LCN,,,,World Bank aggregate
+iso3,LDC,,,,World Bank aggregate
+iso3,LIE,223,,,
+iso3,LKA,780,,,
+iso3,LMY,,,,World Bank aggregate
+iso3,LSO,570,,,
+iso3,LTE,,,,World Bank aggregate
+iso3,LTU,368,,,
+iso3,LUX,212,,,
+iso3,LVA,367,,,
+iso3,MAC,,,,Hong Kong and Macao: territories (Chinese since 1997 and 1999); their trade is not China's in these sources
+iso3,MAF,,,,"territory or dependency, not a G&W state"
+iso3,MAR,600,,,
+iso3,MCO,221,,,
+iso3,MDA,359,,,
+iso3,MDG,580,,,
+iso3,MDV,781,,,
+iso3,MEA,,,,World Bank aggregate
+iso3,MEX,70,,,
+iso3,MHL,983,,,
+iso3,MIC,,,,World Bank aggregate
+iso3,MKD,343,,,
+iso3,MLI,432,,,
+iso3,MLT,338,,,
+iso3,MMR,775,,,
+iso3,MNA,,,,World Bank aggregate
+iso3,MNE,341,,,
+iso3,MNG,712,,,
+iso3,MNP,,,,"territory or dependency, not a G&W state"
+iso3,MOZ,541,,,
+iso3,MRT,435,,,
+iso3,MSR,,,,"territory or dependency, not a G&W state"
+iso3,MUS,590,,,
+iso3,MWI,553,,,
+iso3,MYS,820,,,
+iso3,MYT,,,,"territory or dependency, not a G&W state"
+iso3,NAC,,,,World Bank aggregate
+iso3,NAM,565,,,
+iso3,NCL,,,,"territory or dependency, not a G&W state"
+iso3,NER,436,,,
+iso3,NFK,,,,"territory or dependency, not a G&W state"
+iso3,NGA,475,,,
+iso3,NIC,93,,,
+iso3,NIU,,,,"territory or dependency, not a G&W state"
+iso3,NLD,210,,,
+iso3,NOR,385,,,
+iso3,NPL,790,,,
+iso3,NRU,971,,,
+iso3,NZL,920,,,
+iso3,OED,,,,World Bank aggregate
+iso3,OMN,698,,,
+iso3,OSS,,,,World Bank aggregate
+iso3,OWID_AFR,,,,Our World in Data aggregate
+iso3,OWID_ASI,,,,Our World in Data aggregate
+iso3,OWID_DRV,816,,,Our World in Data: North Vietnam
+iso3,OWID_EUR,,,,Our World in Data aggregate
+iso3,OWID_GDR,265,,,Our World in Data: German Democratic Republic
+iso3,OWID_GFR,260,,,Our World in Data: German Federal Republic
+iso3,OWID_KOS,347,,,Our World in Data: Kosovo
+iso3,OWID_NAM,,,,Our World in Data aggregate
+iso3,OWID_OCE,,,,Our World in Data aggregate
+iso3,OWID_RVN,817,,,Our World in Data: South Vietnam
+iso3,OWID_SAM,,,,Our World in Data aggregate
+iso3,OWID_SML,,,,Somaliland: not a state in G&W
+iso3,OWID_WRL,,,,Our World in Data aggregate
+iso3,OWID_YAR,678,,,Our World in Data: North Yemen
+iso3,OWID_YPR,680,,,Our World in Data: South Yemen
+iso3,OWID_ZAN,511,,,Our World in Data: Zanzibar (1963-1964)
+iso3,PAK,770,,,
+iso3,PAN,95,,,
+iso3,PCN,,,,"territory or dependency, not a G&W state"
+iso3,PER,135,,,
+iso3,PHL,840,,,
+iso3,PLW,986,,,
+iso3,PNG,910,,,
+iso3,POL,290,,,
+iso3,PRE,,,,World Bank aggregate
+iso3,PRI,,,,"territory or dependency, not a G&W state"
+iso3,PRK,731,,,
+iso3,PRT,235,,,
+iso3,PRY,150,,,
+iso3,PSE,,,,Palestine: not a state in G&W
+iso3,PSS,,,,World Bank aggregate
+iso3,PST,,,,World Bank aggregate
+iso3,PUS,,,,BACI: US Miscellaneous Pacific Islands
+iso3,PYF,,,,"territory or dependency, not a G&W state"
+iso3,QAT,694,,,
+iso3,R20,,,,"BACI: Europe EFTA, not elsewhere specified"
+iso3,ROM,360,,,Romania (old ISO code)
+iso3,ROU,360,,,
+iso3,RUS,365,,,
+iso3,RWA,517,,,
+iso3,S19,713,,,"BACI: 'Other Asia, nes' is Taiwan, as in UN Comtrade"
+iso3,SAS,,,,World Bank aggregate
+iso3,SAU,670,,,
+iso3,SCG,345,,,"Serbia and Montenegro, 2003-2006 (ISO 3166-3); G&W 345 until June 2006"
+iso3,SDN,625,,,
+iso3,SEN,433,,,
+iso3,SGP,830,,,
+iso3,SHN,,,,"territory or dependency, not a G&W state"
+iso3,SLB,940,,,
+iso3,SLE,451,,,
+iso3,SLV,92,,,
+iso3,SMR,331,,,
+iso3,SOM,520,,,
+iso3,SPM,,,,"territory or dependency, not a G&W state"
+iso3,SRB,340,,,
+iso3,SRB,345,,,"Serbia before 2006, as the World Bank and others report it: Serbia and Montenegro then (G&W 345)"
+iso3,SSA,,,,World Bank aggregate
+iso3,SSD,626,,,
+iso3,SSF,,,,World Bank aggregate
+iso3,SST,,,,World Bank aggregate
+iso3,STP,403,,,
+iso3,SUN,365,,1991,"USSR (ISO 3166-3); G&W continue it as Russia, 365"
+iso3,SUR,115,,,
+iso3,SVK,317,,,
+iso3,SVN,349,,,
+iso3,SWE,380,,,
+iso3,SWZ,572,,,
+iso3,SXM,,,,"territory or dependency, not a G&W state"
+iso3,SYC,591,,,
+iso3,SYR,652,,,
+iso3,TCA,,,,"territory or dependency, not a G&W state"
+iso3,TCD,483,,,
+iso3,TEA,,,,World Bank aggregate
+iso3,TEC,,,,World Bank aggregate
+iso3,TGO,461,,,
+iso3,THA,800,,,
+iso3,TJK,702,,,
+iso3,TKL,,,,"territory or dependency, not a G&W state"
+iso3,TKM,701,,,
+iso3,TLA,,,,World Bank aggregate
+iso3,TLS,860,,,
+iso3,TMN,,,,World Bank aggregate
+iso3,TMP,860,,,East Timor (old ISO code)
+iso3,TON,972,,,
+iso3,TSA,,,,World Bank aggregate
+iso3,TSS,,,,World Bank aggregate
+iso3,TTO,52,,,
+iso3,TUN,616,,,
+iso3,TUR,640,,,
+iso3,TUV,973,,,
+iso3,TWN,713,,,
+iso3,TX126,,,,IMF: other or unspecified partners in a region
+iso3,TX198,,,,IMF: other or unspecified partners in a region
+iso3,TX399,,,,IMF: other or unspecified partners in a region
+iso3,TX489,,,,IMF: other or unspecified partners in a region
+iso3,TX554,,,,IMF: other or unspecified partners in a region
+iso3,TX598,,,,IMF: other or unspecified partners in a region
+iso3,TX799,,,,IMF: other or unspecified partners in a region
+iso3,TX884,,,,IMF: other or unspecified partners in a region
+iso3,TX898,,,,IMF: other or unspecified partners in a region
+iso3,TX899,,,,IMF: other or unspecified partners in a region
+iso3,TX910,,,,IMF: other or unspecified partners in a region
+iso3,TZA,510,,,
+iso3,UGA,500,,,
+iso3,UKR,369,,,
+iso3,URY,165,,,
+iso3,USA,2,,,
+iso3,UZB,704,,,
+iso3,VAT,,,,Holy See: not in G&W's lists
+iso3,VCT,57,,,
+iso3,VEN,101,,,
+iso3,VGB,,,,"territory or dependency, not a G&W state"
+iso3,VIR,,,,"territory or dependency, not a G&W state"
+iso3,VNM,816,,,
+iso3,VUT,935,,,
+iso3,WBG,,,,Palestine: not a state in G&W
+iso3,WLD,,,,World Bank aggregate
+iso3,WLF,,,,"territory or dependency, not a G&W state"
+iso3,WSM,990,,,
+iso3,XKX,347,,,World Bank and UN: Kosovo
+iso3,YAR,678,,,"North Yemen, as the IMF codes it"
+iso3,YEM,678,,,
+iso3,YMD,680,,,South Yemen (ISO 3166-3)
+iso3,YUG,345,,,Yugoslavia (ISO 3166-3)
+iso3,ZA1,,,,"BACI: Southern African Customs Union reporting jointly, 1995-1999 (P1.3 must handle its members)"
+iso3,ZAF,560,,,
+iso3,ZAR,490,,,Zaire (old ISO code)
+iso3,ZMB,551,,,
+iso3,ZWE,552,,,
+name,abkhazia,396,,,
+name,afghanistan,700,,,
+name,africa population weighted,,,,Our World in Data: population-weighted aggregate
+name,african union,,,,SIPRI arms: an organisation
+name,albania,339,,,
+name,algeria,615,,,
+name,amal lebanon,,,,SIPRI arms: non-state armed group or rival authority
+name,anc south africa,,,,SIPRI arms: non-state armed group or rival authority
+name,andorra,232,,,
+name,angola,540,,,
+name,anti castro rebels cuba,,,,SIPRI arms: non-state armed group or rival authority
+name,antigua and barbuda,58,,,
+name,antigua barbuda,58,,,
+name,argentina,160,,,
+name,armas guatemala,,,,SIPRI arms: non-state armed group or rival authority
+name,armenia,371,,,
+name,aruba,,,,SIPRI arms: not a state in G&W
+name,asia population weighted,,,,Our World in Data: population-weighted aggregate
+name,australia,900,,,
+name,austria,305,,,
+name,azerbaijan,373,,,
+name,bahamas,31,,,
+name,bahamas the,31,,,
+name,bahrain,692,,,
+name,bangladesh,771,,,
+name,barbados,53,,,
+name,belarus,370,,,
+name,belarus byelorussia,370,,,
+name,belgium,211,,,
+name,belgium luxembourg 1998,211,,,
+name,belize,80,,,
+name,benin,434,,,
+name,bhutan,760,,,
+name,biafra,,,,SIPRI arms: non-state armed group or rival authority
+name,bolivia,145,,,
+name,bolivia plurinational state of,145,,,
+name,bosnia and herzegovina,346,,,
+name,bosnia herzegovina,346,,,
+name,botswana,571,,,
+name,brazil,140,,,
+name,brunei,835,,,
+name,brunei darussalam,835,,,
+name,bulgaria,355,,,
+name,burkina faso,439,,,
+name,burkina faso upper volta,439,,,
+name,burma,775,,,
+name,burundi,516,,,
+name,c te d ivoire,437,,,
+name,cabo verde,402,,,
+name,cambodia,811,,,
+name,cambodia kampuchea,811,,,
+name,cameroon,471,,,
+name,canada,20,,,
+name,cape verde,402,,,
+name,central african empire,482,,,
+name,central african rep,482,,,
+name,central african republic,482,,,
+name,ceylon,780,,,
+name,chad,483,,,
+name,chile,155,,,
+name,china,710,,,
+name,china p r,710,,,Laeven & Valencia
+name,colombia,100,,,
+name,comoros,581,,,
+name,congo,484,,,
+name,congo brazzaville,484,,,
+name,congo dem rep,490,,,
+name,congo dem rep of,490,,,Laeven & Valencia
+name,congo democratic republic of,490,,,
+name,congo democratic republic of zaire,490,,,
+name,congo dr,490,,,SIPRI: Democratic Republic of the Congo
+name,congo kinshasa,490,,,
+name,congo leopoldville,490,,,
+name,congo rep,484,,,
+name,congo rep of,484,,,Laeven & Valencia
+name,congo republic,484,,,SIPRI: Republic of the Congo
+name,contras nicaragua,,,,SIPRI arms: non-state armed group or rival authority
+name,costa rica,94,,,
+name,cote d ivoire,437,,,
+name,croatia,344,,,
+name,cuba,40,,,
+name,cyprus,352,,,
+name,czech republic,316,,,
+name,czechia,316,,,
+name,czechoslovakia,315,,,
+name,dahomey,434,,,
+name,darfur rebels sudan,,,,SIPRI arms: non-state armed group or rival authority
+name,dem people s rep of korea,731,,,
+name,dem rep of the congo,490,,,
+name,democratic kampuchea,811,,,
+name,democratic people s republic of korea,731,,,
+name,democratic republic of congo,490,,,
+name,democratic republic of the congo,490,,,
+name,democratic republic of vietnam,816,,,
+name,democratic yemen,680,,,
+name,denmark,390,,,
+name,djibouti,522,,,
+name,dominica,54,,,
+name,dominican rep,42,,,
+name,dominican republic,42,,,
+name,dr congo,490,,,SIPRI arms
+name,east germany,265,,,
+name,east germany gdr,265,,,SIPRI arms
+name,east timor,860,,,
+name,ecuador,130,,,
+name,egypt,651,,,
+name,egypt arab rep,651,,,
+name,el salvador,92,,,
+name,elf ethiopia,,,,SIPRI arms: non-state armed group or rival authority
+name,eplf ethiopia,,,,SIPRI arms: non-state armed group or rival authority
+name,equatorial guinea,411,,,
+name,eritrea,531,,,
+name,estonia,366,,,
+name,eswatini,572,,,
+name,ethiopia,530,,,
+name,europe population weighted,,,,Our World in Data: population-weighted aggregate
+name,european union,,,,SIPRI: an organisation
+name,fan chad,,,,SIPRI arms: non-state armed group or rival authority
+name,fed rep of germany 1990,260,,,
+name,federated states of micronesia,987,,,
+name,federation of malaya,820,,,
+name,fiji,950,,,
+name,finland,375,,,
+name,fmln el salvador,,,,SIPRI arms: non-state armed group or rival authority
+name,fnla angola,,,,SIPRI arms: non-state armed group or rival authority
+name,france,220,,,
+name,frelimo portugal,,,,SIPRI arms: non-state armed group or rival authority
+name,fs micronesia,987,,,
+name,gabon,481,,,
+name,gambia,420,,,
+name,gambia the,420,,,
+name,georgia,372,,,
+name,german democratic republic,265,,,
+name,german federal republic,260,,,
+name,germany,260,,,
+name,germany federal republic of,260,,,
+name,ghana,452,,,
+name,greece,350,,,
+name,grenada,55,,,
+name,guatemala,90,,,
+name,guinea,438,,,
+name,guinea bissau,404,,,
+name,gunt chad,,,,SIPRI arms: non-state armed group or rival authority
+name,guyana,110,,,
+name,haiti,41,,,
+name,haiti rebels,,,,SIPRI arms: non-state armed group or rival authority
+name,hamas palestine,,,,SIPRI arms: non-state armed group or rival authority
+name,hezbollah lebanon,,,,SIPRI arms: non-state armed group or rival authority
+name,honduras,91,,,
+name,house of representatives libya,,,,SIPRI arms: non-state armed group or rival authority
+name,houthi rebels yemen,,,,SIPRI arms: non-state armed group or rival authority
+name,hungary,310,,,
+name,iceland,395,,,
+name,india,750,,,
+name,indonesia,850,,,
+name,indonesia rebels,,,,SIPRI arms: non-state armed group or rival authority
+name,iran,630,,,
+name,iran i r of,630,,,Laeven & Valencia
+name,iran islamic rep,630,,,
+name,iran islamic republic of,630,,,
+name,iran persia,630,,,
+name,iraq,645,,,
+name,ireland,205,,,
+name,israel,666,,,
+name,italy,325,,,
+name,italy sardinia,325,,,
+name,ivory coast,437,,,
+name,jamaica,51,,,
+name,japan,740,,,
+name,jordan,663,,,
+name,katanga,,,,SIPRI arms: non-state armed group or rival authority
+name,kazakhstan,705,,,
+name,kenya,501,,,
+name,khmer republic,811,,,
+name,khmer rouge cambodia,,,,SIPRI arms: non-state armed group or rival authority
+name,kiribati,970,,,
+name,korea,732,,,Laeven & Valencia: the Republic of Korea (1997 crisis)
+name,korea dem people s rep,731,,,
+name,korea north,731,,,SIPRI
+name,korea people s republic of,731,,,
+name,korea rep,732,,,
+name,korea republic of,732,,,
+name,korea south,732,,,SIPRI
+name,kosovo,347,,,
+name,kurdistan regional government iraq,,,,SIPRI arms: non-state armed group or rival authority
+name,kuwait,690,,,
+name,kyrgyz republic,703,,,
+name,kyrgyzstan,703,,,
+name,lao pdr,812,,,
+name,lao people s dem rep,812,,,
+name,lao people s democratic republic,812,,,
+name,laos,812,,,
+name,latvia,367,,,
+name,lebanon,660,,,
+name,lebanon palestinian rebels,,,,SIPRI arms: non-state armed group or rival authority
+name,lesotho,570,,,
+name,lf lebanon,,,,SIPRI arms: non-state armed group or rival authority
+name,liberia,450,,,
+name,libya,620,,,
+name,libyan arab jamahiriya,620,,,
+name,libyan arab republic,620,,,
+name,liechtenstein,223,,,
+name,lithuania,368,,,
+name,lra uganda,,,,SIPRI arms: non-state armed group or rival authority
+name,ltte sri lanka,,,,SIPRI arms: non-state armed group or rival authority
+name,luxembourg,212,,,
+name,macedonia,343,,,
+name,macedonia former yugoslav republic of,343,,,
+name,madagascar,580,,,
+name,malawi,553,,,
+name,malaysia,820,,,
+name,maldive islands,781,,,
+name,maldives,781,,,
+name,mali,432,,,
+name,malta,338,,,
+name,marshall isds,983,,,
+name,marshall islands,983,,,
+name,mauritania,435,,,
+name,mauritius,590,,,
+name,mexico,70,,,
+name,micronesia fed sts,987,,,
+name,micronesia federated states of,987,,,
+name,mnlf philippines,,,,SIPRI arms: non-state armed group or rival authority
+name,moldova,359,,,
+name,monaco,221,,,
+name,mongolia,712,,,
+name,montenegro,341,,,
+name,morocco,600,,,
+name,mozambique,541,,,
+name,mpla portugal,,,,SIPRI arms: non-state armed group or rival authority
+name,mta myanmar,,,,SIPRI arms: non-state armed group or rival authority
+name,mujahedin afghanistan,,,,SIPRI arms: non-state armed group or rival authority
+name,myanmar,775,,,
+name,myanmar burma,775,,,
+name,namibia,565,,,
+name,naoero,971,,,
+name,nato,,,,SIPRI arms: an organisation
+name,nauru,971,,,
+name,nepal,790,,,
+name,netherlands,210,,,
+name,netherlands kingdom of the,210,,,
+name,new caledonia,,,,Laeven & Valencia: a French territory
+name,new zealand,920,,,
+name,nicaragua,93,,,
+name,niger,436,,,
+name,nigeria,475,,,
+name,nla macedonia,,,,SIPRI arms: non-state armed group or rival authority
+name,north america population weighted,,,,Our World in Data: population-weighted aggregate
+name,north korea,731,,,
+name,north macedonia,343,,,
+name,north yemen,678,,,SIPRI arms
+name,northern alliance afghanistan,,,,SIPRI arms: non-state armed group or rival authority
+name,northern cyprus,,,,SIPRI arms: not a state in G&W
+name,norway,385,,,
+name,ntc libya,,,,SIPRI arms: non-state armed group or rival authority
+name,oceania population weighted,,,,Our World in Data: population-weighted aggregate
+name,oman,698,,,
+name,osce,,,,SIPRI arms: an organisation
+name,other asia nes,713,,,
+name,paigc portugal,,,,SIPRI arms: non-state armed group or rival authority
+name,pakistan,770,,,
+name,palau,986,,,
+name,palestine,,,,SIPRI arms: not a state in G&W
+name,palestine gaza,,,,"Our World in Data: Palestinian territory, not a state in G&W"
+name,palestine west bank,,,,"Our World in Data: Palestinian territory, not a state in G&W"
+name,palestinian islamic jihad israel palestine,,,,SIPRI arms: non-state armed group or rival authority
+name,panama,95,,,
+name,papua new guinea,910,,,
+name,paraguay,150,,,
+name,pathet lao laos,,,,SIPRI arms: non-state armed group or rival authority
+name,peru,135,,,
+name,philippine republic,840,,,
+name,philippines,840,,,
+name,pkk turkiye,,,,SIPRI arms: non-state armed group or rival authority
+name,plo israel,,,,SIPRI arms: non-state armed group or rival authority
+name,poland,290,,,
+name,portugal,235,,,
+name,prc israel palestine,,,,SIPRI arms: non-state armed group or rival authority
+name,provisional ira uk,,,,SIPRI arms: non-state armed group or rival authority
+name,qatar,694,,,
+name,regional security system,,,,SIPRI arms: an organisation
+name,rep of korea,732,,,
+name,rep of moldova,359,,,
+name,republic of korea,732,,,
+name,republic of moldova,359,,,
+name,republic of vietnam,817,,,
+name,romania,360,,,
+name,rpf rwanda,,,,SIPRI arms: non-state armed group or rival authority
+name,rsf sudan,,,,SIPRI arms: non-state armed group or rival authority
+name,ruf sierra leone,,,,SIPRI arms: non-state armed group or rival authority
+name,rumania,360,,,
+name,russia,365,,,
+name,russia soviet union,365,,,
+name,russian federation,365,,,
+name,rwanda,517,,,
+name,s o tom and principe,403,,,
+name,s o tom pr ncipe,403,,,
+name,saint christopher and nevis,60,,,
+name,saint kitts and nevis,60,,,
+name,saint lucia,56,,,
+name,saint vincent,57,,,SIPRI arms
+name,saint vincent and the grenadines,57,,,
+name,samoa,990,,,
+name,samoa western samoa,990,,,
+name,san marino,331,,,
+name,sao tome and principe,403,,,
+name,saudi arabia,670,,,
+name,senegal,433,,,
+name,serbia,340,,,
+name,serbia,345,,,
+name,serbia and montenegro,345,,,
+name,serbia republic of,345,,,"Laeven & Valencia: the 2000 crisis, in the Federal Republic of Yugoslavia (G&W 345)"
+name,seychelles,591,,,
+name,siam,800,,,
+name,sierra leone,451,,,
+name,singapore,830,,,
+name,sla lebanon,,,,SIPRI arms: non-state armed group or rival authority
+name,slovak republic,317,,,
+name,slovakia,317,,,
+name,slovenia,349,,,
+name,sna somalia,,,,SIPRI arms: non-state armed group or rival authority
+name,solomon isds,940,,,
+name,solomon islands,940,,,
+name,somalia,520,,,
+name,somalia fed rep,520,,,
+name,south africa,560,,,
+name,south america population weighted,,,,Our World in Data: population-weighted aggregate
+name,south korea,732,,,
+name,south ossetia,397,,,
+name,south sudan,626,,,
+name,south vietnam,817,,,SIPRI arms
+name,south yemen,680,,,SIPRI arms
+name,southern rebels yemen,,,,SIPRI arms: non-state armed group or rival authority
+name,southern yemen,680,,,
+name,soviet union,365,,,SIPRI arms; G&W continue it as Russia
+name,spain,230,,,
+name,spla sudan,,,,SIPRI arms: non-state armed group or rival authority
+name,sri lanka,780,,,
+name,sri lanka ceylon,780,,,
+name,st kitts and nevis,60,,,
+name,st kitts nevis,60,,,
+name,st lucia,56,,,
+name,st vincent and the grenadines,57,,,
+name,st vincent grenadines,57,,,
+name,sudan,625,,,
+name,sudan 2011,625,,,
+name,surinam,115,,,
+name,suriname,115,,,
+name,swaziland,572,,,
+name,sweden,380,,,
+name,switzerland,225,,,
+name,syria,652,,,
+name,syria rebels,,,,SIPRI arms: non-state armed group or rival authority
+name,syrian arab republic,652,,,
+name,t rk ye,640,,,
+name,t rkiye,640,,,
+name,taiwan,713,,,
+name,tajikistan,702,,,
+name,tanganyika,510,,,
+name,tanzania,510,,,
+name,tanzania tanganyika,510,,,
+name,thailand,800,,,
+name,the former yugoslav republic of macedonia,343,,,
+name,tibet,711,,,
+name,timor leste,860,,,
+name,togo,461,,,
+name,tonga,972,,,
+name,trinidad and tobago,52,,,
+name,trinidad tobago,52,,,
+name,tunisia,616,,,
+name,turkey,640,,,
+name,turkey ottoman empire,640,,,
+name,turkiye,640,,,
+name,turkmenistan,701,,,
+name,tuvalu,973,,,
+name,uganda,500,,,
+name,uic somalia,,,,SIPRI arms: non-state armed group or rival authority
+name,ukraine,369,,,
+name,ukraine rebels,,,,SIPRI arms: non-state armed group or rival authority
+name,union of south africa,560,,,
+name,unita angola,,,,SIPRI arms: non-state armed group or rival authority
+name,united arab emirates,696,,,
+name,united arab republic,651,,,
+name,united kingdom,200,,,
+name,united nations,,,,SIPRI arms: an organisation
+name,united rep of tanzania,510,,,
+name,united republic of cameroon,471,,,
+name,united republic of tanzania,510,,,
+name,united states,2,,,
+name,united states of america,2,,,
+name,united wa state myanmar,,,,SIPRI arms: non-state armed group or rival authority
+name,unknown rebel group,,,,SIPRI arms: non-state armed group or rival authority
+name,unknown recipient s,,,,SIPRI arms: unknown party
+name,unknown supplier s,,,,SIPRI arms: unknown party
+name,upper volta,439,,,
+name,uruguay,165,,,
+name,usa,2,,,
+name,ussr,365,,,
+name,uzbekistan,704,,,
+name,vanuatu,935,,,
+name,venezuela,101,,,
+name,venezuela bolivarian republic of,101,,,
+name,venezuela rb,101,,,
+name,viet cong south vietnam,,,,SIPRI arms: non-state armed group or rival authority
+name,viet minh france,,,,SIPRI arms: non-state armed group or rival authority
+name,viet nam,816,,,
+name,vietnam,816,,,
+name,vietnam democratic republic of,816,,,
+name,vietnam republic of,817,,,
+name,west germany,260,,,
+name,western sahara,,,,SIPRI arms: not a state in G&W
+name,world population weighted,,,,Our World in Data: population-weighted aggregate
+name,yemen,678,,,
+name,yemen arab republic,678,,,
+name,yemen arab republic n yemen,678,,,
+name,yemen arab republic north yemen,678,,,SIPRI arms
+name,yemen arab republic of yemen,678,,,
+name,yemen north,678,,,"SIPRI: the Yemen Arab Republic, which G&W continue as Yemen"
+name,yemen people s republic,680,,,
+name,yemen people s republic of,680,,,
+name,yemen people s republic s yemen,680,,,
+name,yemen rep,678,,,
+name,yugoslavia,340,,,
+name,yugoslavia,345,,,
+name,yugoslavia sfr,345,,,Laeven & Valencia
+name,zaire,490,,,
+name,zambia,551,,,
+name,zanzibar,511,,,
+name,zapu zimbabwe,,,,SIPRI arms: non-state armed group or rival authority
+name,zimbabwe,552,,,
+name,zimbabwe rhodesia,552,,,

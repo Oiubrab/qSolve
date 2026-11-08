@@ -26,8 +26,9 @@ work: a panel of slow-moving series, where the persistence baseline won.
 - Don't push without asking.
 - Tests stay offline: anything that needs downloaded data skips itself when the data is missing.
 
-**Current status (2026-11-08):** in progress, P0 started. The owner answered P-Q1 to P-Q5 (section 4): every listed
-event type, BACI and IMF trade combined, SIPRI used (the repository stays non-commercial), and P0–P7 in scope.
+**Current status (2026-11-08):** in progress. **P0 is done** (sources checked, fetched and hashed; the country
+crosswalk built and checked). P1, the panel, is next. The owner answered P-Q1 to P-Q5 (section 4): every listed event
+type, BACI and IMF trade combined, SIPRI used (the repository stays non-commercial), and P0–P7 in scope.
 
 ---
 
@@ -166,12 +167,33 @@ never splice a predecessor's history onto a successor's.
   are listed there: UN votes now come from the UN Digital Library, V-Dem through Our World in Data, Powell & Thyne from
   Powell's site, IMF trade from the IMTS API, and Laeven & Valencia stop at 2017. The GSDB and the full V-Dem file
   need a form.
-- [ ] **P0.2 Crosswalk.** Build `projects/geopolitics/src/countries.csv`, committed to the repo, mapping Gleditsch
+- [x] **P0.2 Crosswalk.** Build `projects/geopolitics/src/countries.csv`, committed to the repo, mapping Gleditsch
   & Ward codes and their dates to Correlates of War, ISO3 and each source's own names.
   *Accept:* every country-year in every source either joins or is listed in an "unmatched" report that someone
   has read. Tests cover the USSR→Russia, Yugoslavia→Serbia and Sudan/South Sudan cases.
-- [ ] **P0.3 `scripts/fetch_geo.sh`.** It downloads what it can into `data/raw/`, prints instructions for anything
+  *Done 2026-11-08:* the crosswalk is two committed files.
+  - `src/states.csv` holds the 204 G&W states alive since 1946.
+  - `src/codes.csv` holds 1,187 rows across four code kinds: cow, gw, iso3 and name.
+
+  `scripts/build_crosswalk.q` builds both. Every decision made by hand is in it, or in `crosswalk_ignored.q` and
+  `crosswalk_names.q`, with its reason. `experiments/geo_crosswalk.q` runs all 17 sources through the crosswalk
+  (`results/crosswalk_report.txt`):
+  - No source has an unknown code.
+  - The "notstate" rows were read. They are colonies before independence (WDI, OWID and IMF from 1946 or 1960, and
+    UCDP's colonial wars), rows for dissolved states after they ended (SIPRI, IMF partners), 2026 rows past the
+    panel, and a few first or last years that CoW and ATOP date differently from G&W.
+  - A state owns a year if it exists on 31 December. So 2005 is Yugoslavia's last year and 2006 Serbia's first, and
+    1989 is the GDR's last year.
+  - Following G&W, the USSR continues as Russia (365), Yugoslavia as Serbia and Montenegro until 2006, the Federal
+    Republic as Germany, and the Yemen Arab Republic as Yemen. Successor states start their own series.
+  - `tests/test_geo.q` covers USSR→Russia, Yugoslavia→Serbia, Sudan/South Sudan, Germany and Yemen, and the
+    microstates that CoW numbers differently. It also checks that no code names two states in one year, and has
+    reader tests on fixtures.
+- [x] **P0.3 `scripts/fetch_geo.sh`.** It downloads what it can into `data/raw/`, prints instructions for anything
   behind a form, and checks file hashes. It supports `--dry-run`, like `fetch_gw.sh`.
+  *Done 2026-11-08:* 15 sources, about 3 GB, mostly BACI. Downloads resume, and xlsx files are converted with
+  `scripts/xlsx_csv.py`. The GSDB prints how to request it. File hashes are compared with the committed
+  `scripts/geo_sources.sha256` (`--record` rewrites it).
 
 ### P1 — The panel
 
@@ -322,3 +344,15 @@ never splice a predecessor's history onto a successor's.
   - SIPRI's arms register comes base64-encoded from the site's backend and has no per-year values.
   - Laeven & Valencia's 2026 update is a PDF only, so the data stops at 2017 for now.
   - The GSDB has to be requested by the owner.
+- 2026-11-08: **P0 done (P0.2, P0.3).** Everything except the GSDB is downloaded (about 3 GB) and hashed. The
+  crosswalk joins every source with no unknown codes; the notstate rows were reviewed (see P0.2). Found on the way:
+  - CoW and G&W swap four microstate numbers (CoW's 970 is Nauru, G&W's 970 is Kiribati).
+  - OWID gives the two Germanys, the two Yemens and the two Vietnams their own `OWID_` codes.
+  - BACI's "Other Asia, nes" (`S19`) is Taiwan.
+  - The IMF reports partner codes for the USSR, Yugoslavia and Czechoslovakia years after they ended, so those
+    codes stop at the state's last year.
+
+  q gotchas: `value` and `cols` can't be names (a column called `value` gave `'assign`, a parameter called `cols`
+  gave `'nyi`); `read0` takes no offset, so read a header with `read1 (file;0;n)`; `ungroup` also expands string
+  columns, so make names symbols first; and piping a q script into `head` stops it before it writes its files.
+  Tests: 199 pass. Next: P1, the panel.

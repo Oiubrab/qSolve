@@ -63,15 +63,51 @@ What changed from the plan's first table:
 - **The GSDB needs the owner.** It is only released through a request form tied to a person, and may not be passed
   on.
 
+## Countries
+
+Countries come and go: the USSR, Yugoslavia and Czechoslovakia break up, the two Germanys and the two Yemens merge,
+and South Sudan splits from Sudan. The sources also use different codes: Correlates of War, Gleditsch & Ward, ISO3,
+the World Bank's and IMF's own groups, and plain names.
+
+- **The master list is Gleditsch & Ward's**, in [src/states.csv](src/states.csv): the 204 states alive at some time
+  since 1946, with their dates.
+- **A state owns a year if it exists on 31 December.** So 2005 is Yugoslavia's last year and 2006 Serbia's first.
+- **Following G&W**, the USSR continues as Russia, Yugoslavia as Serbia and Montenegro until 2006, the Federal
+  Republic as Germany, and the Yemen Arab Republic as Yemen. Successor states (Ukraine, Croatia, South Sudan) start
+  their own series and never inherit a predecessor's history.
+- **[src/codes.csv](src/codes.csv) maps every code to a state:** CoW numbers, ISO3 and similar codes, and names.
+  One code can name different states at different times; the state alive that year wins. Codes that aren't states
+  (aggregates, territories, armed groups, organisations) are listed too, so they're ignored on purpose rather than
+  by accident.
+- [scripts/build_crosswalk.q](scripts/build_crosswalk.q) builds both files. Every decision made by hand is there or
+  in `crosswalk_ignored.q` and `crosswalk_names.q`, with its reason.
+- [experiments/geo_crosswalk.q](experiments/geo_crosswalk.q) runs every source through the crosswalk and reports
+  what doesn't join. On 2026-11-08 no source had an unknown code. What doesn't join is colonies before
+  independence, rows for states after they ended, and 2026 rows past the panel.
+
+```q
+cw:.qs.geo.codes[]; sy:.qs.geo.stateYears[.qs.geo.states[];1946;2025]
+.qs.geo.match[cw;sy;`iso3;`SUN`RUS`SRB`SRB`DEU;1985 1995 2000 2010 1980]   / 365 365 345 340 260
+```
+
+## Reproducing
+
+```sh
+projects/geopolitics/scripts/fetch_geo.sh                 # about 3 GB; needs openpyxl in .venv for two xlsx files
+q projects/geopolitics/scripts/build_crosswalk.q          # only to change the committed crosswalk
+q projects/geopolitics/experiments/geo_crosswalk.q        # the crosswalk report
+q tests/run.q -only geo                                   # the project's tests
+```
+
 ## Layout
 
 ```
 projects/geopolitics/
   README.md       this file
   plans/          future/, inProgress/, completed/
-  src/            geo.q (namespace .qs.geo) and the country crosswalk
-  experiments/    the studies
-  scripts/        fetch_geo.sh
+  src/            geo.q (namespace .qs.geo); states.csv and codes.csv, the country crosswalk
+  experiments/    geo_crosswalk.q, then the studies
+  scripts/        fetch_geo.sh, xlsx_csv.py, build_crosswalk.q and its hand-checked tables
   tests/          offline tests, with small fixtures
   data/ results/ models/   git-ignored
 ```
