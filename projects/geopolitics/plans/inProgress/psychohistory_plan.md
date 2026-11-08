@@ -26,8 +26,8 @@ work: a panel of slow-moving series, where the persistence baseline won.
 - Don't push without asking.
 - Tests stay offline: anything that needs downloaded data skips itself when the data is missing.
 
-**Current status (2026-11-03):** design only. The open questions P-Q1 to P-Q5 below need the owner. Move this file
-to `inProgress/` when P0 starts.
+**Current status (2026-11-08):** in progress, P0 started. The owner answered P-Q1 to P-Q5 (section 4): every listed
+event type, BACI and IMF trade combined, SIPRI used (the repository stays non-commercial), and P0–P7 in scope.
 
 ---
 
@@ -131,24 +131,29 @@ never splice a predecessor's history onto a successor's.
 | P-D7 | **Event scores:** Brier score, log loss, calibration curves, and "top-k": of the 10 highest-risk countries each year, how many had the event. | Accuracy is meaningless at a 3% base rate. Top-k is the readable one. |
 | P-D8 | **Layout** as the other projects: `projects/geopolitics/src/geo.q` (namespace `.qs.geo`, home `.qs.geo.home`), `experiments/`, `scripts/fetch_geo.sh`, `tests/`, and git-ignored `data/`, `results/`, `models/`. | Same conventions as GW and markets; `tests/run.q` picks it up unchanged. |
 
-## 4. Open questions for the owner
+## 4. Questions for the owner (answered 2026-11-08)
 
-1. **P-Q1, which events.** Recommended for the first build: coup attempts, conflict onset (UCDP, 25 or more
-   battle deaths), and changes of regime type (V-Dem Regimes of the World). Others to add once those work:
-   sanctions imposed, economic crises, sharp rises in military spending.
-2. **P-Q2, helper Python for file conversion.** SIPRI publishes xlsx, and V-Dem's CSV is very wide.
-   - Recommended: use `openpyxl` in the existing `.venv` to convert, as `h5py` does for GW. The project itself
-     stays pure q.
-   - The alternative is to convert by hand once and commit the instructions.
-3. **P-Q3, trade data.** BACI is cleaner but only starts in 1995. IMF trade data goes back to 1948 but has more
-   gaps. Recommended: IMF, so the trade links cover the Cold War decades too.
-4. **P-Q4, licences.**
-   - SIPRI and Seshat are for non-commercial use, and the GSDB is free on request.
-   - The data stays git-ignored and is fetched by a script, as now.
-   - Is the repository going to stay non-commercial? If it isn't, we drop SIPRI and use WDI's military-spending
-     series, which comes from SIPRI under WDI's terms.
-5. **P-Q5, how far to go.** P0–P5 is the core. P6, the UN map, is cheap and recommended. P7, the dashboard tab, and
-   P8, event data, are optional.
+1. **P-Q1, which events. Answered: everything listed, from the first build.** The events are:
+   - coup attempts (Powell & Thyne);
+   - conflict onset (UCDP, 25 or more battle deaths);
+   - changes of regime type (V-Dem Regimes of the World);
+   - sanctions imposed (GSDB);
+   - economic crises (Laeven & Valencia);
+   - sharp rises in military spending.
+
+   With six event types the P4 scans run more trials, so the trials count and permutation tests matter more.
+2. **P-Q2, helper Python for file conversion. Taken as recommended:** SIPRI's xlsx files are converted with
+   `openpyxl` in the existing `.venv`, as `h5py` is for GW. The project itself stays pure q.
+3. **P-Q3, trade data. Answered: a combination of CEPII BACI and IMF.**
+   - BACI is used from 1995, where it exists, because it is cleaner (its flows are reconciled between reporter
+     and partner).
+   - IMF (Direction of Trade, now IMTS) covers 1948–1994, and any pair or year BACI lacks.
+   - The two overlap from 1995, so P1.3 measures how well their partner weights agree there. The join year is
+     checked for a jump with a test.
+4. **P-Q4, licences. Answered: the repository stays non-commercial, so SIPRI is used.** The data stays git-ignored
+   and is fetched by a script, as now.
+5. **P-Q5, how far to go. Answered: P0–P7, including the dashboard's World tab.** P8, event data, is still
+   optional and would get its own plan.
 
 ## 5. Stages
 
@@ -303,3 +308,5 @@ never splice a predecessor's history onto a successor's.
 
 - 2026-11-03: Plan written from a discussion with the owner. They wanted a less scientific, more left-field
   project, inspired by *Foundation*. Not started.
+- 2026-11-08: The owner answered P-Q1 to P-Q5 and asked for the plan to start: every listed event type, BACI and IMF
+  trade combined, SIPRI used, P0–P7 in scope. P-Q2 was taken as recommended. The file moved to `inProgress/`.
