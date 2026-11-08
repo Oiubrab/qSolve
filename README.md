@@ -38,6 +38,9 @@ experiments, scripts, tests, data, results and models, and a write-up of what it
   six months ahead with honest baselines, controls and purged walk-forward:
   - nothing beats "no change" out of sample;
   - the controls show the pipeline would find an edge if there were one.
+- **[Psychohistory](projects/geopolitics/README.md)** (in progress). A world model of every country's yearly
+  economic, political and military state, inspired by *Foundation*: run it forward, study its surprises before
+  coups, wars and crises, and map the world from UN votes.
 
 ## Plans
 

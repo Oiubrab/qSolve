@@ -159,9 +159,13 @@ never splice a predecessor's history onto a successor's.
 
 ### P0 — Sources and the country list
 
-- [ ] **P0.1 Check every source:** URL, licence, update date, file format, and whether it can be downloaded by
+- [x] **P0.1 Check every source:** URL, licence, update date, file format, and whether it can be downloaded by
   script or needs a form. Record it in the project README's data section.
   *Accept:* the table in section 2 confirmed or corrected, with a download method for each source.
+  *Done 2026-11-08:* the README's data table has every source, with its version, method and licence. Corrections
+  are listed there: UN votes now come from the UN Digital Library, V-Dem through Our World in Data, Powell & Thyne from
+  Powell's site, IMF trade from the IMTS API, and Laeven & Valencia stop at 2017. The GSDB and the full V-Dem file
+  need a form.
 - [ ] **P0.2 Crosswalk.** Build `projects/geopolitics/src/countries.csv`, committed to the repo, mapping Gleditsch
   & Ward codes and their dates to Correlates of War, ISO3 and each source's own names.
   *Accept:* every country-year in every source either joins or is listed in an "unmatched" report that someone
@@ -310,3 +314,11 @@ never splice a predecessor's history onto a successor's.
   project, inspired by *Foundation*. Not started.
 - 2026-11-08: The owner answered P-Q1 to P-Q5 and asked for the plan to start: every listed event type, BACI and IMF
   trade combined, SIPRI used, P0–P7 in scope. P-Q2 was taken as recommended. The file moved to `inProgress/`.
+- 2026-11-08: **P0.1 done.** Every source checked; the project README has the data table. Findings:
+  - Voeten's Dataverse entry has only ideal points now, so the votes come from the UN Digital Library.
+  - V-Dem's own download needs an email, so the series come from Our World in Data.
+  - The University of Kentucky coup files no longer answer; Powell's site has a 2026-08-29 file with G&W codes.
+  - IMF annual trade starts in 1948 on the new API, with no key needed.
+  - SIPRI's arms register comes base64-encoded from the site's backend and has no per-year values.
+  - Laeven & Valencia's 2026 update is a PDF only, so the data stops at 2017 for now.
+  - The GSDB has to be requested by the owner.
