@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# One entry point for the psychohistory project. Run it from anywhere:
+#   projects/geopolitics/geo [command] [args]
+# With no command it starts the dashboard (the web UI) and opens it in your browser.
+set -euo pipefail
+
+root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
+cd "$root"                                  # everything in the project uses paths from the repository root
+proj=projects/geopolitics
+q="$(command -v q || echo "$HOME/.kx/bin/q")"
+[[ -x "$q" ]] || { echo "q not found (expected on PATH or at ~/.kx/bin/q)" >&2; exit 1; }
+
+usage() {
+    cat <<'EOF'
+geo [command]
+
+  (none) | ui [PORT]  start the dashboard: train, run and inspect models in your browser (default port 8080)
+  all              setup, fetch, report, test: everything, in order (use this the first time)
+  setup            create .venv and install openpyxl, if missing
+  fetch [SOURCE..] download the data (about 3 GB; existing files are kept). --dry-run to preview
+  report           run every source through the country crosswalk (results/crosswalk_report.txt)
+  test             run the project's tests (use "test all" for the whole repository's)
+  build            rebuild src/states.csv and src/codes.csv (only if you change the crosswalk)
+  repl             a q prompt with the project loaded
+  help             this text
+
+The GSDB (sanctions) is manual: put its files in projects/geopolitics/data/raw/gsdb/.
+EOF
+}
+
+setup() {
+    if [[ ! -x .venv/bin/python ]]; then python3 -m venv .venv; fi
+    .venv/bin/python -c 'import openpyxl' 2>/dev/null || .venv/bin/pip install -q openpyxl
+    echo "setup ok"
+}
+
+ui() {
+    local port="${1:-8080}" url
+    url="http://127.0.0.1:$port/"
+    echo "dashboard: $url   (Ctrl-C to stop)"
+    ( sleep 2; { xdg-open "$url" || open "$url"; } >/dev/null 2>&1 || true ) &
+    exec "$q" app/dashboard.q -s 4 -port "$port"
+}
+
+cmd="${1:-ui}"; shift || true
+case "$cmd" in
+    all)    setup; "$proj/scripts/fetch_geo.sh"; "$q" "$proj/experiments/geo_crosswalk.q" -q; "$q" tests/run.q -only geo -q ;;
+    setup)  setup ;;
+    fetch)  setup; "$proj/scripts/fetch_geo.sh" "$@" ;;
+    report) "$q" "$proj/experiments/geo_crosswalk.q" -q ;;
+    test)   if [[ "${1:-}" == all ]]; then "$q" tests/run.q -q; else "$q" tests/run.q -only geo -q; fi ;;
+    build)  "$q" "$proj/scripts/build_crosswalk.q" -q ;;
+    ui)     ui "$@" ;;
+    repl)   exec "$q" "$proj/scripts/repl.q" ;;
+    help|-h|--help) usage ;;
+    *)      echo "unknown command: $cmd" >&2; usage >&2; exit 2 ;;
+esac

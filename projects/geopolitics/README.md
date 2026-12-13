@@ -95,6 +95,17 @@ cw:.qs.geo.codes[]; sy:.qs.geo.stateYears[.qs.geo.states[];1946;2025]
 .qs.geo.match[cw;sy;`iso3;`SUN`RUS`SRB`SRB`DEU;1985 1995 2000 2010 1980]   / 365 365 345 340 260
 ```
 
+## Quick start
+
+Add `alias geo='<repo>/projects/geopolitics/geo'` to `~/.zshrc`, then:
+
+- `geo` starts the dashboard and opens it in the browser (`geo ui 9000` for another port).
+- `geo all` fetches the data, checks it and runs the tests (first time only).
+- `geo fetch`, `geo report`, `geo test`, `geo repl`, `geo build`: see `geo help`.
+
+The psychohistory models and their World tab come in P2 to P7; until then the dashboard trains on its built-in
+datasets or an uploaded CSV.
+
 ## Reproducing
 
 ```sh
