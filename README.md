@@ -4,7 +4,7 @@ A small neural-network library written in pure q/kdb+: dense layers, with an opt
 No Python and no dependencies beyond q itself (plus `curl` and `gunzip` to download the datasets).
 
 - Layers with `sigmoid`, `tanh`, `relu`, `linear` or `softmax` activation
-- Losses: mean squared error, binary and categorical cross-entropy
+- Losses: mean squared error, binary and categorical cross-entropy, and versions of the first two that skip missing targets
 - Optimisers: SGD, momentum, Adam; optional L2 weight decay
 - Mini-batches, shuffling, validation each epoch, history table, confusion matrix, save/load
 - Dropout, learning-rate schedules (step, cosine), early stopping that can keep the best epoch's model
@@ -172,7 +172,7 @@ r`history                                               / one row per epoch
 | `epochs` | 10 | |
 | `batch` | 32 | the last batch of an epoch may be smaller |
 | `lr` | 0.1 | learning rate |
-| `loss` | `` `mse `` | `` `mse`mae`bce`xent`norm `` (`norm` is qSolve's original loss) |
+| `loss` | `` `mse `` | `` `mse`mae`bce`xent`norm`nmse`nbce `` (`norm` is qSolve's original loss; `nmse` and `nbce` skip null targets) |
 | `optimiser` | `` `sgd `` | `` `sgd`momentum`adam `` |
 | `momentum` | 0.9 | for `momentum` |
 | `beta1`, `beta2` | 0.9, 0.999 | for `adam` |

@@ -391,6 +391,120 @@ The replica behaves the way the literature says it should. Bad neighbourhoods, h
 in-between regimes rank onsets well above chance, and the replica is close to the full logistic model on most
 events. So the data is fit for the models that follow.
 
+## The world model
+
+`experiments/geo_world.q` trains the P3 networks on the same splits and inputs as the baselines.
+
+**The state model** predicts next year's change in all 22 state variables at once, so an output of 0 means "no
+change". Each target is divided by its typical size, so the loss weighs every variable the way the skill score
+does. Missing targets are skipped, using the library's `nmse` loss. There are two versions:
+- **network:** a network on its own.
+- **hybrid:** the P2 linear model, plus a network trained on what the linear model gets wrong.
+
+The steps for each:
+1. A grid search on the validation years over width, depth, activation, dropout and L2, 90 settings in all.
+2. The best setting trained from 5 seeds, with the predictions averaged.
+3. Each seed refitted on all training years for the number of epochs early stopping chose, as the linear model
+   was. The first version skipped this refit and left out the 5 most recent years. It lost to the linear model on
+   most variables.
+
+**The event model** predicts one probability per event type. Its inputs are the same plus the state model's
+predicted changes, taken from whichever version scored better on validation (the hybrid, in all three decades).
+It is chosen and trained the same way, with the `nbce` loss skipping unknown events. One caveat: the predicted
+changes it trains on come from state models that saw those years. So it may trust them a little more than it
+should, and the shuffle test below measures what they add.
+
+Skill against "no change" for each variable. Bold marks the best of the four in each decade:
+
+| Variable | 1990–99: network / hybrid / linear / AR(1) | 2000–09: network / hybrid / linear / AR(1) | 2010–25: network / hybrid / linear / AR(1) |
+|---|--:|--:|--:|
+| lgdppc | 0.11 / **0.13** / 0.13 / 0.01 | **0.31** / 0.29 / 0.28 / 0.16 | **0.08** / -0.01 / 0.01 / 0.08 |
+| growth | 0.20 / 0.29 / 0.29 / **0.32** | 0.31 / **0.33** / 0.33 / 0.30 | 0.33 / 0.33 / 0.33 / **0.40** |
+| infl | 0.01 / -0.01 / -0.00 / **0.11** | -0.01 / 0.04 / 0.07 / **0.15** | -0.02 / 0.00 / 0.01 / **0.10** |
+| trade | -0.00 / -0.12 / -0.11 / **0.02** | 0.00 / 0.01 / 0.01 / **0.02** | -0.02 / -0.28 / -0.23 / **0.01** |
+| govDebt | -0.19 / **-0.16** / – / – | -0.04 / -0.01 / 0.00 / **0.02** | -0.03 / -0.03 / **0.01** / -0.02 |
+| extDebt | -0.01 / -0.01 / **-0.01** / -0.06 | **0.01** / -0.05 / -0.08 / -0.04 | -0.13 / -0.23 / -0.23 / **-0.01** |
+| milex | -0.01 / -0.41 / -0.41 / **0.01** | -0.02 / -0.01 / -0.01 / **0.00** | -0.00 / **0.00** / 0.00 / -0.01 |
+| dmilex | 0.31 / 0.37 / 0.37 / **0.38** | 0.43 / 0.43 / 0.44 / **0.54** | 0.45 / 0.46 / 0.46 / **0.52** |
+| popGrowth | 0.04 / 0.03 / 0.02 / **0.06** | **0.05** / -0.08 / -0.06 / -0.15 | **0.15** / 0.13 / 0.12 / 0.09 |
+| lpop | **0.64** / 0.61 / 0.61 / 0.34 | 0.91 / 0.91 / **0.91** / 0.42 | **0.80** / 0.79 / 0.79 / 0.28 |
+| urban | 0.59 / 0.60 / **0.61** / 0.07 | **0.93** / 0.92 / 0.92 / 0.29 | **0.82** / 0.82 / 0.82 / 0.28 |
+| infantMort | **0.37** / 0.35 / 0.34 / 0.29 | **0.50** / 0.44 / 0.44 / 0.37 | **0.25** / 0.20 / 0.17 / 0.11 |
+| lifeExp | 0.02 / **0.03** / 0.01 / 0.02 | **0.10** / 0.05 / 0.05 / 0.09 | 0.04 / 0.03 / 0.03 / **0.04** |
+| electdem | **0.13** / 0.12 / 0.12 / 0.02 | **0.06** / 0.05 / 0.05 / 0.02 | 0.08 / **0.08** / 0.07 / -0.02 |
+| libdem | 0.12 / **0.12** / 0.11 / 0.01 | **0.05** / 0.03 / 0.03 / 0.01 | 0.08 / **0.08** / 0.07 / -0.02 |
+| regime | 0.05 / 0.07 / **0.07** / 0.02 | 0.02 / **0.06** / 0.06 / 0.02 | 0.05 / **0.08** / 0.08 / 0.01 |
+| regimeAge | 0.07 / 0.08 / **0.08** / 0.07 | **0.05** / 0.04 / 0.04 / 0.04 | 0.04 / **0.05** / 0.04 / 0.04 |
+| conflict | 0.11 / **0.14** / 0.14 / 0.11 | 0.17 / **0.17** / 0.17 / 0.12 | **0.12** / 0.11 / 0.11 / 0.03 |
+| conflictAge | 0.03 / 0.04 / 0.04 / **0.05** | 0.05 / 0.05 / **0.05** / 0.01 | **0.02** / 0.02 / 0.02 / -0.02 |
+| cinc | -0.01 / **0.01** / 0.01 / -0.03 | -0.02 / 0.00 / **0.00** / -0.03 | 0.02 / -0.00 / **0.02** / 0.01 |
+| milper | -0.04 / **-0.02** / -0.03 / -0.06 | -0.01 / **0.01** / 0.00 / -0.03 | -0.05 / -0.07 / -0.04 / **-0.02** |
+| coups5 | 0.07 / 0.06 / 0.07 / **0.09** | **0.13** / 0.12 / 0.12 / 0.08 | **0.04** / 0.02 / 0.02 / 0.04 |
+
+What the state model shows:
+- **The networks add a little.** Counting the better of the two versions, they beat the linear model on most
+  variables: the network alone on 11, 10 and 14 of 22 by decade, and the hybrid on 12, 11 and 15. The gains are
+  small: mostly 0.01–0.05, and up to about 0.1.
+- **The clearest gains are in slow social series.** The network alone beats the linear model on infant mortality
+  in every decade (skill 0.37, 0.50 and 0.25, against 0.34, 0.44 and 0.17). It also leads on population growth and
+  GDP per head in the later decades, and on life expectancy in 2000–2009.
+- **The simple models still win on noisy series.** On inflation, trade and changes in military spending, the
+  one-variable AR(1) beats every model with 137 inputs in every decade, and on growth in two of the three. Those models overfit what is mostly
+  noise. P5's simulator should choose per variable, on validation, between the network and AR(1).
+- **Some series stay near zero skill.** Government debt, external debt, military size and military spending
+  barely beat "no change", or lose to it, whatever the model.
+
+Events: the network's AUC against the best baseline other than the base rate, with that baseline's name. Bold
+marks where the network is better. The last column is log loss in 2010–2025 (lower is better):
+
+| Event | 1990–99: AUC network (best baseline) | 2000–09: AUC network (best baseline) | 2010–25: AUC network (best baseline) | 2010–25: log loss network (best baseline) |
+|---|--:|--:|--:|--:|
+| coup | 0.776 (0.779 logistic) | **0.792** (0.788 logistic) | **0.819** (0.785 ownRate) | **0.059** (0.065) |
+| onset | **0.753** (0.745 logistic) | **0.807** (0.778 ownRate) | **0.848** (0.831 ownRate) | 0.137 (0.135) |
+| regimeChange | 0.678 (0.691 pitf) | **0.717** (0.677 pitf) | **0.667** (0.656 recent10) | 0.218 (0.214) |
+| milexJump | **0.718** (0.693 logistic) | **0.718** (0.684 pitf) | **0.679** (0.639 logistic) | **0.217** (0.224) |
+| crisis | **0.679** (0.637 logistic) | 0.517 (0.557 ownRate) | 0.620 (0.706 ownRate) | **0.119** (0.121) |
+
+- **The network is the best event model in the later decades.** In 2000–2009 and 2010–2025 it beats every
+  baseline's AUC on coups, onsets, regime change and military-spending jumps. The margins are 0.01–0.04, for
+  example coups in 2010–2025 (0.82 against 0.79).
+- **It is better calibrated where the past misleads.** Each country's own rate gave the riskiest fifth of
+  countries a 12% chance of a coup in 2010–2025, and 4% had one. The network's top fifth is close to the diagonal
+  (the plots are `results/world_calibration_<split>.svg`).
+- **It is too cautious at the top.** For onsets and military-spending jumps, its riskiest fifth has more events
+  than it predicted.
+- **Crises are the exception.** The network wins in the 1990s (0.68), but in the 2000s and 2010s a country's own
+  rate is better. Crises cluster in a few countries and years, and one year's state carries little warning of a
+  global crisis like 2008.
+
+### What the models use (P3.3)
+
+Each group of inputs was shuffled across the test rows, 5 times. The table gives how much the score dropped,
+averaged over the three decades, with the range across decades in brackets. When an input group is shuffled, the
+state model's predictions are recomputed from the shuffled inputs, so the event model feels the group through
+both paths. "stateModel" shuffles only the predicted changes the event model receives.
+
+| Inputs shuffled | State: mean skill lost | Events: mean AUC lost |
+|---|--:|--:|
+| own | 0.139 (0.127 to 0.160) | 0.131 (0.112 to 0.146) |
+| changes | 0.117 (0.089 to 0.154) | 0.028 (0.008 to 0.043) |
+| neighbours | 0.010 (0.001 to 0.018) | 0.016 (0.013 to 0.019) |
+| partners | 0.002 (0.001 to 0.005) | 0.001 (-0.003 to 0.004) |
+| reported | 0.004 (0.001 to 0.008) | 0.008 (0.006 to 0.010) |
+| stateModel | – | 0.011 (0.008 to 0.016) |
+
+- **A country's own state and its recent changes carry almost everything.** Shuffling the own state costs the
+  state model 0.14 skill and the event model 0.13 AUC; shuffling the recent changes costs 0.12 and 0.03.
+- **Neighbours matter a little beyond a country's own history,** and consistently in all three decades: 0.016
+  AUC for events (0.013–0.019) and 0.010 skill for the state.
+- **Trade partners add nothing measurable** once a country's own history and neighbours are known: 0.002 skill
+  and 0.001 AUC.
+- **The state model's predicted changes add 0.011 AUC to the event model.** That's small but consistent, so the
+  two models do more together than apart.
+
+This is the first readable pattern: **geography beats trade**. Next year's events in a country follow its
+neighbours' state, but not its trade partners'.
+
 ## Quick start
 
 Add `alias geo='<repo>/projects/geopolitics/geo'` to `~/.zshrc`, then:
@@ -411,6 +525,7 @@ q projects/geopolitics/experiments/geo_crosswalk.q        # the crosswalk report
 q projects/geopolitics/scripts/baci_dyads.q               # BACI to country pairs, once (about 3 minutes)
 q projects/geopolitics/experiments/geo_panel.q            # the panel and its report
 q projects/geopolitics/experiments/geo_baselines.q -s 4   # the baselines
+q projects/geopolitics/experiments/geo_world.q -s 4       # the world model (about 45 minutes; GW_QUICK=1 checks it runs)
 q tests/run.q -only geo                                   # the project's tests
 ```
 
@@ -421,7 +536,7 @@ projects/geopolitics/
   README.md       this file
   plans/          future/, inProgress/, completed/
   src/            geo.q (namespace .qs.geo); states.csv and codes.csv, the country crosswalk
-  experiments/    geo_crosswalk.q, geo_panel.q, geo_baselines.q, then the studies
+  experiments/    geo_crosswalk.q, geo_panel.q, geo_baselines.q, geo_world.q, then the studies
   scripts/        fetch_geo.sh, xlsx_csv.py, baci_dyads.q, build_crosswalk.q and its hand-checked tables
   tests/          offline tests, with small fixtures
   data/ results/ models/   git-ignored (data/raw: downloads; data/derived: BACI pairs and the panel)

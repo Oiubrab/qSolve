@@ -21,6 +21,7 @@ geo [command]
   report           run every source through the country crosswalk (results/crosswalk_report.txt)
   panel            build the country-year panel and its report (results/panel_report.txt)
   baselines        score the simple models on the panel (results/baselines.txt)
+  world            train and score the world model, after baselines (results/world.txt; about 30 minutes)
   test             run the project's tests (use "test all" for the whole repository's)
   build            rebuild src/states.csv and src/codes.csv (only if you change the crosswalk)
   repl             a q prompt with the project loaded
@@ -58,6 +59,7 @@ case "$cmd" in
     report) "$q" "$proj/experiments/geo_crosswalk.q" -q ;;
     panel)  panel ;;
     baselines) "$q" "$proj/experiments/geo_baselines.q" -s 4 -q ;;
+    world)  "$q" "$proj/experiments/geo_world.q" -s 4 -q ;;
     test)   if [[ "${1:-}" == all ]]; then "$q" tests/run.q -q; else "$q" tests/run.q -only geo -q; fi ;;
     build)  "$q" "$proj/scripts/build_crosswalk.q" -q ;;
     ui)     ui "$@" ;;

@@ -26,9 +26,9 @@ work: a panel of slow-moving series, where the persistence baseline won.
 - Don't push without asking.
 - Tests stay offline: anything that needs downloaded data skips itself when the data is missing.
 
-**Current status (2026-12-13):** in progress. **P0, P1 and P2 are done**: sources fetched and hashed, the country
+**Current status (2026-12-13):** in progress. **P0 to P3 are done**: sources fetched and hashed, the country
 crosswalk built, and the country-year panel built with its state vector, neighbour and partner features, events and
-hindsight check. **P2 is done**: the baselines and a PITF replica, in the README. P3, the world model, is next. Since 2026-12-13 only sources a program can reach are core;
+hindsight check. **P2 is done**: the baselines and a PITF replica, in the README. **P3 is done**: the world model, with what it uses. P4, surprises, is next. Since 2026-12-13 only sources a program can reach are core;
 the GSDB and Laeven & Valencia are optional (P-D9). The owner answered P-Q1 to P-Q5 (section 4): every listed event
 type, BACI and IMF trade combined, SIPRI used (the repository stays non-commercial), and P0–P7 in scope.
 
@@ -296,17 +296,28 @@ never splice a predecessor's history onto a successor's.
 
 ### P3 — The world model
 
-- [ ] **P3.1 State model.** An MLP taking the last 3 years of own state, the neighbour and partner features, and
+- [x] **P3.1 State model.** An MLP taking the last 3 years of own state, the neighbour and partner features, and
   the "present" flags. It outputs the next year's change in the state vector, so persistence is the zero output.
   Train with the library's grid search over width, depth, dropout and L2, using the validation years.
   *Accept:* per-variable skill against "no change" and against the linear model, on each test decade. We report
   which variables the network beats the linear model on, and which it doesn't.
-- [ ] **P3.2 Event model.** Inputs are the state, the neighbour features, and the state model's predicted change.
+  *Done 2026-12-13:* two versions, a network alone and a hybrid (the linear model plus a network on its errors),
+  each refit on all training years. They beat the linear model on 11/10/14 (network) and 12/11/15 (hybrid) of 22
+  variables by decade, by small margins. Infant mortality is the clearest gain. AR(1) still wins on inflation,
+  trade and changes in military spending.
+- [x] **P3.2 Event model.** Inputs are the state, the neighbour features, and the state model's predicted change.
   Outputs are one sigmoid per event type.
   *Accept:* P-D7 scores against the P2 baselines, with calibration plots in `results/`.
-- [ ] **P3.3 What it uses.** For each input group, shuffle it on the test years and see how much the score drops,
+  *Done 2026-12-13:* in 2000–09 and 2010–25 it beats every baseline's AUC on coups, onsets, regime change and
+  military-spending jumps (by 0.01–0.04). It is better calibrated than own rates on coups, and too cautious at the
+  top on onsets. Crises are better predicted by a country's own rate after the 1990s. Plots:
+  `results/world_calibration_<split>.svg`.
+- [x] **P3.3 What it uses.** For each input group, shuffle it on the test years and see how much the score drops,
   for both models. Check whether neighbours and partners matter beyond a country's own history.
   *Accept:* a ranked table. This is the first readable "pattern" result.
+  *Done 2026-12-13:* own state and recent changes carry almost everything. Neighbours add a little in every
+  decade (0.016 AUC), trade partners nothing measurable (0.001), and the state model's predictions 0.011 AUC.
+  Geography beats trade.
 
 ### P4 — Surprises
 
@@ -465,3 +476,20 @@ yearly. Anything faster needs P8's event feeds.
   q gotchas: `bin` is a keyword too; a test lambda mustn't use x, y or z as locals (the runner reads them as
   arguments); `til` needs an integer.
   Tests: 207 pass. Next: P3, the world model.
+- 2026-12-13: **P3 done.** `experiments/geo_world.q` (`geo world`, about 45 minutes; `GW_QUICK=1` for a quick check)
+  writes `results/world.txt`, CSVs per split, `world_importance.csv`, calibration SVGs, and the models in `models/`.
+  The library gained `nmse` and `nbce`, losses that skip null targets. They were first registered from `geo.q`,
+  but the dashboard's test reloads the library and wiped them, so they live in `defineEquation.q`. Findings:
+  - The first version lost to the linear model on most variables (9, 4 and 9 of 22). Its grid's best choice sat
+    at the strongest regularisation, and it never trained on the 5 validation years, the most recent. Widening
+    the grid and refitting on all training years fixed both. Then the network and the hybrid beat the linear
+    model on 10–15 variables.
+  - The models with 137 inputs overfit noisy series, and AR(1) wins on inflation, trade and military-spending
+    changes. P5's simulator should choose per variable on validation.
+  - The event network beats the baselines after 1999 on four of five events. Crises stay hard.
+  - P3.3: neighbours matter a little and trade partners don't, beyond a country's own history.
+
+  q gotchas: `group` and `bin` are keywords too, and `vs` again; a lambda takes at most 8 parameters, so pass a
+  dictionary; `like` allows only one `*` in some patterns ('nyi); `.t.ok` needs its message, or it's a projection
+  that checks nothing (one P2 test had this).
+  Tests: 209 pass. Next: P4, surprises.

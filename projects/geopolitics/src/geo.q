@@ -602,3 +602,77 @@
     (.qs.train[m;`X`Y`Xval`Yval!(X;enlist each "f"$y;Xv;enlist each "f"$yv);o])`model
  }
 .qs.geo.predictProb:{[m;X] first each .qs.predict[m;X]}
+
+/ - P3: the world model (the losses that skip missing targets, nmse and nbce, are in the library)
+.qs.geo.modelsDir:{[] .qs.geo.dir[],"/models"}
+
+/ targets as matrices (one row per design row): next year's change per state variable, null unless both years
+/ were reported; and next year's events, null where unknown
+.qs.geo.stateTargets:{[t] flip {[t;v] ?[1f=t `$"ok_",string v;"f"$t `$"d_",string v;0n]}[t] each .qs.geo.stateVars[]}
+.qs.geo.eventTargets:{[t;evn] flip "f"$t `$"y_",/:string evn}
+
+/ train one network to configuration c (hidden, act, out, loss and training options) with early stopping
+.qs.geo.fitNet:{[X;Y;Xv;Yv;c;seed]
+    m:.qs.init[count first X;c[`hidden],count first Y;((count c`hidden)#c`act),c`out;seed];
+    o:(`epochs`batch`optimiser`patience`keepBest`verbose!(300;128;`adam;10;1b;0)),(`hidden`act`out _ c),enlist[`seed]!enlist seed;
+    (.qs.train[m;`X`Y`Xval`Yval!(X;Y;Xv;Yv);o])`model
+ }
+/ the same, then trained again from the same start on training and validation rows together, for the number of
+/ epochs early stopping chose: the final model sees the most recent years, as the linear baseline does
+.qs.geo.fitNetRefit:{[X;Y;Xv;Yv;c;seed]
+    m:.qs.init[count first X;c[`hidden],count first Y;((count c`hidden)#c`act),c`out;seed];
+    o:(`epochs`batch`optimiser`patience`keepBest`verbose!(300;128;`adam;10;1b;0)),(`hidden`act`out _ c),enlist[`seed]!enlist seed;
+    e:1|(.qs.train[m;`X`Y`Xval`Yval!(X;Y;Xv;Yv);o])`bestEpoch;
+    (.qs.train[m;`X`Y!(X,Xv;Y,Yv);o,`epochs`patience`keepBest!(e;0N;0b)])`model
+ }
+/ ridge per target column on the rows where that target is known, penalty lams k for column k (null: predict 0)
+.qs.geo.ridgeCols:{[X;Y;lams]
+    {[X;Y;lams;k] if[null lams k; :()]; w:where not null y:Y[;k]; .qs.geo.ridge[X w;enlist each y w;lams k]}[X;Y;lams] each til count lams
+ }
+.qs.geo.ridgeColsPredict:{[ms;X] flip {[X;m] $[count m; first each .qs.geo.ridgePredict[m;X]; count[X]#0f]}[X] each ms}
+/ the mean prediction of several models
+.qs.geo.ensemble:{[ms;X] avg .qs.predict[;X] each ms}
+
+/ skill against no change per column: 1 - sum (p-a)^2 % sum a^2, over the rows where the target a is known
+.qs.geo.skill:{[P;A] {[p;a] w:where not null a; 1-(sum e*e:p[w]-a w)%sum a[w]*a w}'[flip P;flip A]}
+
+/ X (a list of rows) with columns ix shuffled together, by the row order perm
+.qs.geo.shuffleCols:{[X;ix;perm] c:flip X; c[ix]:c[ix][;perm]; flip c}
+
+/ a calibration plot as SVG lines: one panel per event, mean prediction (x) against the observed rate (y) per
+/ band, one series per model (at most two colours are defined), the diagonal marking perfect calibration.
+/ cal has columns event, model, predicted, observed, rows.
+.qs.geo.calColours:("#257de0";"#f47230")
+.qs.geo.calSvg:{[cal;title]
+    evs:distinct cal`event; mds:distinct cal`model;
+    pw:210; ph:210; ml:44; mt:76; gap:28; w:ml+(count evs)*pw+gap; h:mt+ph+48;
+    f2:{.Q.f[3;x]};
+    panel:{[cal;mds;G;f2;i;e]
+        pw:G`pw; ph:G`ph; ml:G`ml; mt:G`mt; gap:G`gap;
+        c:select from cal where event=e;
+        mx:1.05*max c[`predicted],c`observed;
+        x0:ml+i*pw+gap;
+        sx:{[x0;pw;mx;v] x0+pw*v%mx}[x0;pw;mx]; sy:{[mt;ph;mx;v] mt+ph-ph*v%mx}[mt;ph;mx];
+        s:enlist "<rect x='",(string x0),"' y='",(string mt),"' width='",(string pw),"' height='",(string ph),"' fill='none' stroke='#e7e7e7'/>";
+        s,:enlist "<line x1='",(string sx 0),"' y1='",(string sy 0),"' x2='",(string sx mx),"' y2='",(string sy mx),"' stroke='#9c9c9c' stroke-width='1' stroke-dasharray='4 4'/>";
+        s,:enlist "<text x='",(string x0),"' y='",(string mt-10),"' font-size='13' fill='#1f1f1f'>",(string e),"</text>";
+        s,:enlist "<text x='",(string x0+pw),"' y='",(string mt+ph+16),"' font-size='10' fill='#6b6b6b' text-anchor='end'>",(f2 mx),"</text>";
+        s,:enlist "<text x='",(string x0-4),"' y='",(string mt+8),"' font-size='10' fill='#6b6b6b' text-anchor='end'>",(f2 mx),"</text>";
+        s,:raze {[c;sx;sy;f2;k;md]
+            r:`predicted xasc select from c where model=md; col:.qs.geo.calColours k;
+            pts:" " sv {[sx;sy;p;o] (string sx p),",",string sy o}[sx;sy]'[r`predicted;r`observed];
+            l:enlist "<polyline points='",pts,"' fill='none' stroke='",col,"' stroke-width='2'/>";
+            l,{[sx;sy;f2;col;md;p;o;n] "<circle cx='",(string sx p),"' cy='",(string sy o),"' r='4.5' fill='",col,"' stroke='#ffffff' stroke-width='2'><title>",
+                (string md),": predicted ",(f2 p),", observed ",(f2 o),", ",(string n)," rows</title></circle>"}[sx;sy;f2;col;md]'[r`predicted;r`observed;r`rows]
+          }[c;sx;sy;f2]'[til count mds;mds];
+        s
+    };
+    body:raze panel[cal;mds;`pw`ph`ml`mt`gap!(pw;ph;ml;mt;gap);f2]'[til count evs;evs];
+    leg:raze {[ml;k;md] x:ml+k*170; ("<circle cx='",(string x+5),"' cy='36' r='4.5' fill='",(.qs.geo.calColours k),"'/>";
+        "<text x='",(string x+14),"' y='40' font-size='12' fill='#1f1f1f'>",(string md),"</text>")}[ml]'[til count mds;mds];
+    ("<svg xmlns='http://www.w3.org/2000/svg' width='",(string w),"' height='",(string h),"' font-family='sans-serif'>";
+     "<rect width='100%' height='100%' fill='#ffffff'/>";
+     "<text x='",(string ml),"' y='18' font-size='15' fill='#1f1f1f'>",title,"</text>"),leg,body,
+    enlist["<text x='",(string ml),"' y='",(string h-10),"' font-size='11' fill='#6b6b6b'>x: mean predicted probability per fifth of rows by risk; y: share with the event; dashed: perfect calibration</text>"],
+    enlist "</svg>"
+ }

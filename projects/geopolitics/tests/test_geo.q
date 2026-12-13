@@ -325,7 +325,7 @@
     d:.qs.geo.design p;
     / a row per state-year that has the next year, from the first target year
     .t.eq[count d;count select from p where year<2000];
-    .t.ok[all d[`ty]=1+d`year];
+    .t.ok[all d[`ty]=1+d`year;"target year is the next year"];
     / the target is next year's change; the last-change input is this year's
     r:first select from d where gwno=1, year=1995;
     q:exec lpop from p where gwno=1, year within 1994 1996;
@@ -336,4 +336,46 @@
     .t.eq[max sp[`train]`ty;1984];
     .t.eq[(min;max)@\:sp[`val]`ty;1985 1989];
     .t.eq[(min;max)@\:sp[`test]`ty;1990 1999];
+ }];
+
+.t.add[`geo_world_helpers;{
+    / masked losses: a null target adds no error and no gradient
+    A:(0.5 1f;2 3f); Y:(1 0n;2 1f);
+    .t.near[.qs.loss.v[`nmse][A;Y];0.5*(0.25+4)%2;1e-12];
+    .t.eq[.qs.loss.g[`nmse][A;Y];(-0.25 0;0 1f)];
+    P:(0.2 0.7;0.9 0.5); E:(0 0n;1 1f);
+    .t.near[.qs.loss.v[`nbce][P;E];neg (log[0.8]+log[0.9]+log 0.5)%2;1e-9];
+    .t.eq[0f=.qs.loss.g[`nbce][P;E] . 0 1;1b];
+    / a network trains with them, nulls and all
+    X:{[a] (a;a*a)} each 0.1*til 40; T:{[r] (r 0;$[r[0]>2;0n;r 1])} each X;
+    m:.qs.geo.fitNet[X;T;X;T;`hidden`act`out`loss`lr`epochs!(enlist 8;`tanh;`linear;`nmse;0.01;50);7];
+    .t.ok[not any null raze .qs.predict[m;X];"predictions with null targets in training"];
+    / skill: 1 for a perfect prediction, 0 for no change, rows with unknown targets ignored
+    Ac:(1 2f;0n 4f;3 0n); .t.eq[.qs.geo.skill[Ac;Ac];1 1f]; .t.eq[.qs.geo.skill[0f*Ac;Ac];0 0f];
+    / shuffling moves the chosen columns together and leaves the rest alone
+    Xs:.qs.geo.shuffleCols[(1 10 100f;2 20 200f;3 30 300f);0 2;2 0 1];
+    .t.eq[Xs;(3 10 300f;1 20 100f;2 30 200f)];
+    / targets: changes only where both years were reported
+    t:([] d_a:1 2f; ok_a:1 0f; y_coup:0 1f);
+    .t.eq[.qs.geo.eventTargets[t;enlist`coup];enlist each 0 1f];
+    / the calibration plot is one svg with a point per band and model
+    cal:([] event:`a`a`b`b; model:`m`m`m`m; band:0 1 0 1; predicted:0.1 0.2 0.1 0.3; observed:0.1 0.3 0 0.2; rows:4#10);
+    s:.qs.geo.calSvg[cal;"test"];
+    .t.ok[(first s) like "<svg*";"an svg element first"]; .t.eq[last s;"</svg>"];
+    .t.eq[sum s like "<circle*";5i];   / 4 points and the legend's
+ }];
+
+.t.add[`geo_world_refit;{
+    / ridge per column: each column fit on its own known rows; a null penalty predicts 0
+    X:{[a] (a;a*a)} each 1f+til 20;
+    Y:{[r] (3+2*r 0;$[r[0]>10;0n;1-r 1];r 0)} each X;
+    ms:.qs.geo.ridgeCols[X;Y;1e-12 1e-12 0n];
+    P:.qs.geo.ridgeColsPredict[ms;X];
+    .t.near[P[;0];Y[;0];1e-6];
+    .t.near[P[til 10;1];Y[til 10;1];1e-6];
+    .t.eq[P[;2];20#0f];
+    / refit trains on training and validation rows together, ending as a model of the right shape
+    c:`hidden`act`out`loss`lr`epochs!(enlist 4;`tanh;`linear;`nmse;0.01;20);
+    m:.qs.geo.fitNetRefit[10#X;10#Y[;enlist 0];10_X;10_Y[;enlist 0];c;3];
+    .t.eq[count first .qs.predict[m;X];1];
  }];
