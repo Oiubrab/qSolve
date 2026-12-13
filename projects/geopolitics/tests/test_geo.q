@@ -183,3 +183,106 @@
     / the coup count in the 2026-08-29 file
     .t.eq[count p;497];
  }];
+
+/ ---------------------------------------------------------------------------------------------------------------
+/ The panel (P1), on a small synthetic world: states 1 and 2 are land neighbours and trade with each other, state 3
+/ is an island that trades with state 1. Years 1990-2000.
+.tgeo.world:{[]
+    yrs:1990+til 11;
+    sy:([] gwno:raze 11#'1 2 3; year:raze 3#enlist yrs);
+    k:count sy;
+    wdi:update gdppc:1000+gwno*100+year-1990, growth:2f, cpi:5f, tradeShare:50f, pop:1e6*gwno, urban:40f, infantMort:30f, lifeExp:60f from sy;
+    wdi:update cpi:0n from wdi where gwno=3, year<1995;               / missing early, to be filled
+    owid:update regime:?[(gwno=2) and year>=1995;2f;1f], regimeAge:0f, electdem:0.5, libdem:0.3 from sy;
+    ucdp:([] gwno:2 2; year:1993 1994; conflict:1 1f; onset:1 0f);
+    coups:([] gwno:enlist 1; year:enlist 1996; coups:enlist 1f; coupsWon:enlist 0f);
+    milex:update milexShare:0.02, milexReal:100f*1.5 xexp (year-1990)*gwno=1 from sy;
+    con:([] gwno:1 2; other:2 1; year:1990 1990);
+    con:raze {[c;y] update year:y from c}[con] each yrs;
+    tr:raze {[y] ([] gwno:1 1; other:2 3; year:y; usd:3e9 1e9; src:`imf`imf)} each yrs;
+    e:([] gwno:`long$(); year:`long$());
+    `stateYears`wdi`owid`milex`nmc`ucdp`coups`crises`sanctions`contiguity`trade!(sy;wdi;owid;milex;e;ucdp;coups;e;e;con;tr)
+ }
+
+.t.add[`geo_panel_build;{
+    p:.qs.geo.build .tgeo.world[];
+    .t.eq[count p;33];
+    .t.ok[all (.qs.geo.stateVars[]) in cols p;"every state variable is a column"];
+    / the optional event columns are absent when their sources are empty
+    .t.ok[not any `e_crisis`e_sanctions in cols p;"no optional event columns"];
+    .t.ok[all `e_coup`e_onset`e_regimeChange`e_milexJump in cols p;"the core events"];
+    / filling (P-D6): state 3's CPI before 1995 is filled from the year's median, and flagged
+    r:exec pv_infl, infl from p where gwno=3, year=1992;
+    .t.eq[first r`pv_infl;0f];
+    .t.near[first r`infl;.qs.geo.slog 0.05;1e-12];
+    .t.eq[exec pv_infl from p where gwno=3, year=1996;enlist 1f];
+    / neighbours: 1 and 2 see each other; 3 has none and gets the year's median
+    .t.eq[exec nbN from p where year=1995;1 1 0f];
+    .t.near[exec nb_lgdppc from p where gwno=1, year=1995;exec lgdppc from p where gwno=2, year=1995;1e-12];
+    .t.eq[exec nbConflict from p where gwno=1, year in 1993 1995;1 0f];
+    / partners: state 1 trades 3e9 with 2 and 1e9 with 3
+    w:exec lgdppc from p where year=1995;
+    .t.near[exec tp_lgdppc from p where gwno=1, year=1995;enlist (0.75*w 1)+0.25*w 2;1e-12];
+    .t.near[exec tp_lgdppc from p where gwno=3, year=1995;enlist w 0;1e-12];
+    .t.eq[exec tpIMF from p where year=1995;1 1 1f];
+    / events
+    .t.eq[exec year from p where e_coup=1;enlist 1996];
+    .t.eq[exec gwno from p where e_onset=1;enlist 2];
+    .t.eq[exec year from p where gwno=2, e_regimeChange=1;enlist 1995];
+    .t.ok[null first exec e_regimeChange from p where gwno=1, year=1990;"no regime change can be known in the first year"];
+    / state 1's real military spending grows 50% a year: a jump every year after the first
+    .t.eq[exec e_milexJump from p where gwno=1;0n,10#1f];
+    .t.eq[exec sum e_milexJump from p where gwno=2;0f];
+    / coups elsewhere in the region over 3 years: states 1, 2 and 3 are all in the Americas
+    .t.eq[exec regionCoups from p where year=1997;0 1 1f];
+    .t.eq[exec coups5 from p where gwno=1, year in 1995 1996 2000;0 1 1f];   / 1996 is still inside 1996-2000
+ }];
+
+.t.add[`geo_hindsight_check;{
+    src:.tgeo.world[];
+    h:.qs.geo.hindsight[.qs.geo.build;src;2;1994];
+    .t.eq[h`past;`symbol$()];
+    .t.ok[0<count h`future;"the spike changes year t+1"];
+    / a deliberate one-year leak is caught: a copy of the WDI loader that reads next year's values
+    leaky:{[src] .qs.geo.build @[src;`wdi;{update year:year-1 from x}]};
+    h:.qs.geo.hindsight[leaky;src;2;1994];
+    .t.ok[`lgdppc in h`past;"leak caught"];
+    / and a leak inside the build itself (a feature that peeks at next year)
+    leaky2:{[src] update lgdppc:next lgdppc by gwno from .qs.geo.build src};
+    .t.ok[`lgdppc in (.qs.geo.hindsight[leaky2;src;2;1994])`past;"leak in build caught"];
+ }];
+
+.t.add[`geo_optional_events;{
+    src:.tgeo.world[];
+    src[`crises]:([] gwno:enlist 1; year:enlist 1995; banking:enlist 1f; currency:enlist 0n; debt:enlist 0n);
+    p:.qs.geo.build src;
+    .t.ok[`e_crisis in cols p;"the crisis event appears with its source"];
+    .t.eq[exec year from p where e_crisis=1;enlist 1995];
+    .t.eq[exec sum e_crisis from p;1f];
+ }];
+
+/ the real panel, if it has been built
+.t.add[`geo_panel_real;{
+    if[()~key .qs.geo.panelFile[]; .t.skip "no panel: run q projects/geopolitics/experiments/geo_panel.q"];
+    p:.qs.geo.panel[];
+    .t.ok[12000<count p;"about 12,700 state-years"];
+    / no nulls outside the events
+    c:(cols p) except `region,(cols p) where (cols p) like "e_*";
+    .t.eq["j"$sum {[p;c] sum null p c}[p] each c;0];
+    / one row per state-year
+    .t.eq[count p;count distinct select gwno, year from p];
+    / Niger's 2023 coup ended its regime: a coup, a regime change and a regime age of 0 that year
+    r:select e_coup, e_regimeChange, regimeAge from p where gwno=436, year=2023;
+    .t.eq[r;([] e_coup:enlist 1f; e_regimeChange:enlist 1f; regimeAge:enlist 0f)];
+ }];
+
+.t.add[`geo_scaler;{
+    p:([] year:1990 1991 1992 1993 1994 2010; a:1 2 3 4 5 1000f; b:6#7f);
+    sc:.qs.geo.scaler[p;`a`b;1994];
+    / fitted on 1990-1994 only: the 2010 outlier changes nothing
+    .t.eq[sc`a;3 2f];
+    .t.eq[sc`b;7 1f];
+    s:.qs.geo.scale[p;sc];
+    .t.eq[s`a;-1 -0.5 0 0.5 1 498.5];
+    .t.eq[s`b;6#0f];
+ }];

@@ -26,8 +26,9 @@ work: a panel of slow-moving series, where the persistence baseline won.
 - Don't push without asking.
 - Tests stay offline: anything that needs downloaded data skips itself when the data is missing.
 
-**Current status (2026-11-08):** in progress. **P0 is done** (sources checked, fetched and hashed; the country
-crosswalk built and checked). P1, the panel, is next. Since 2026-12-13 only sources a program can reach are core;
+**Current status (2026-12-13):** in progress. **P0 and P1 are done**: sources fetched and hashed, the country
+crosswalk built, and the country-year panel built with its state vector, neighbour and partner features, events and
+hindsight check. P2, the baselines, is next. Since 2026-12-13 only sources a program can reach are core;
 the GSDB and Laeven & Valencia are optional (P-D9). The owner answered P-Q1 to P-Q5 (section 4): every listed event
 type, BACI and IMF trade combined, SIPRI used (the repository stays non-commercial), and P0–P7 in scope.
 
@@ -221,11 +222,16 @@ never splice a predecessor's history onto a successor's.
 
 ### P1 — The panel
 
-- [ ] **P1.1 Loaders in `src/geo.q`**, one per source, each returning a table keyed by country and year with the
+- [x] **P1.1 Loaders in `src/geo.q`**, one per source, each returning a table keyed by country and year with the
   country code from the crosswalk. Tests use small fixture files in `tests/fixtures/`.
   Each tier-C loader (P-D9) returns an empty table when its files are missing, and `.qs.geo.optional[]` lists which
   optional sources are present. *Accept also:* the whole panel builds with every tier-C file absent.
-- [ ] **P1.2 State vector.** Choose about 20 continuous variables, each with a transform (log, growth rate or
+  *Done 2026-12-13:* `.qs.geo.load.<source>` for WDI, OWID (V-Dem), SIPRI milex, CoW capabilities, UCDP, coups,
+  crises and sanctions (tier C), land contiguity, and trade; `.qs.geo.sources[]` loads them all and
+  `.qs.geo.build[src]` makes the panel from them without reading disk. Tier-C loaders return empty tables, an empty
+  source adds no columns, and `.qs.geo.optional[]` reports what's present; the test `geo_panel_build` builds with
+  both optional sources absent.
+- [x] **P1.2 State vector.** Choose about 20 continuous variables, each with a transform (log, growth rate or
   share) and a robust scaling fitted on the training years only. Proposed:
   - real GDP per head and its growth;
   - inflation (signed log);
@@ -241,20 +247,36 @@ never splice a predecessor's history onto a successor's.
   - material capability share.
 
   Record the list and the reason for each choice in the README.
-- [ ] **P1.3 Neighbour and partner features.** For each state variable, add the average over land neighbours and
+  *Done 2026-12-13:* 22 variables in `.qs.geo.stateSpec`, each with its transform and reason (the README has the
+  table). Added beyond the proposal: external debt, life expectancy, population, military personnel and coup attempts
+  in the last 5 years. Battle deaths became conflict intensity (0, 1, 2), since UCDP's battle-deaths file starts in
+  1989 and its site was down. Missing values follow P-D6 with `pv_` flags. `.qs.geo.scaler` fits median and IQR on
+  training years only (test `geo_scaler`).
+- [x] **P1.3 Neighbour and partner features.** For each state variable, add the average over land neighbours and
   the trade-weighted average over trading partners, plus counts of neighbours in conflict and of recent coups in
   the region.
   - This is where contagion can enter.
   - Partner weights come from year t trade, never t+1.
-- [ ] **P1.4 The hindsight test.** Build the panel, then plant a large spike in one country's year t+1 data and
+  *Done 2026-12-13:* `nb_` (land neighbours; CoW's 2016 borders for later years), `tp_` (trade-weighted, year t),
+  `nbN`, `nbConflict`, `regionCoups` (last 3 years, excluding the state), `tpN`, `tpIMF`. BACI was reduced to pairs by
+  `scripts/baci_dyads.q` (3 minutes); BACI and IMF partner weights agree (median correlation 0.98).
+- [x] **P1.4 The hindsight test.** Build the panel, then plant a large spike in one country's year t+1 data and
   rebuild. Every feature at year t or earlier must be unchanged, for every country.
   *Accept:* the test passes, and also fails when a deliberate one-year leak is added to a copy of a loader.
-- [ ] **P1.5 Event table.** For each event type from P-Q1, a 0/1 flag per country-year, with the onset rules
+  *Done 2026-12-13:* `.qs.geo.hindsight` passes on real data for six states and years (each spike changed 60–67
+  columns at t+1) and catches a WDI loader shifted one year early; the offline test also catches a leak inside the
+  build.
+- [x] **P1.5 Event table.** For each event type from P-Q1, a 0/1 flag per country-year, with the onset rules
   written down (for example, a conflict "onset" after two or more inactive years).
   *Accept:* counts per decade printed and checked against the counts the sources publish.
   The core event types are coups, conflict onset, changes of regime type and sharp rises in military spending.
   Sanctions and economic crises are optional (P-D9): their columns exist only when their sources are present.
   Economic crises stop at 2017 until someone enters the 2018–2025 crises from the 2026 PDF.
+
+  *Done 2026-12-13:* coups 429, onsets 528, regime changes 665, military-spending jumps (+30% real) 576, crises 430
+  (1970–2017), country-years 1946–2025. Coups match Powell & Thyne. Onsets are close to UCDP's episode starts per
+  decade, and fewer in the 1990s and 2010s because UCDP starts an episode after one quiet year and our rule needs two
+  (checked against episodes in the ACD itself; UCDP's separate onset dataset wasn't reachable, its site was down).
 
 ### P2 — Baselines and the evaluation harness
 
@@ -406,3 +428,19 @@ yearly. Anything faster needs P8's event feeds.
   only sources a program can reach (tiers A and B) are core, and the rest are optional objects. Added: the access
   tiers in section 2, decision P-D9, the optional-source rules in P1.1 and P1.5, and stage P9 (running unattended,
   later). Statista was considered and not used. The GSDB request stays open as an optional extra. Next is still P1.
+- 2026-12-13: **P1 done.** The panel: 12,698 state-years, 1946–2025, 101 columns (22 state variables with `pv_` flags,
+  neighbour and partner averages, counts, 5 events), built in under a second from sources that load in about 6 s.
+  `experiments/geo_panel.q` writes it and `results/panel_report.txt`. Findings:
+  - BACI and IMF partner weights agree closely (median correlation 0.98; same largest partner 78%), so the join at
+    1995 doesn't move the weights, though total trade jumps.
+  - The hindsight check passes on real data and catches deliberate leaks.
+  - `regimeAge` was first off by one in the change year (found from Niger's 2023 coup) and fixed.
+  - Military-spending jumps of 30% are common (576), mostly in small states; P2's baselines will show whether that
+    event is worth keeping or needs a size threshold.
+
+  q gotchas: a comment line holding only `/` opens a block comment that silently swallows the rest of the file; `sv`
+  and `cov` are keywords (`'sv`, `'cov`); `x|0n` is `x`, so a floor like `log 1e-6|v` hides missing values; a column
+  named `i` (BACI's exporter) is shadowed by the row index in a select; q's `system` does no shell redirection;
+  `exec a, b from t` gives a dictionary, not a list; `"f"$max a, b:...` inside one select failed with a misleading
+  error, so cast after aggregating; `lj` with a keyed table that has no value columns fails with `'length`.
+  Tests: 204 pass. Next: P2, the baselines.

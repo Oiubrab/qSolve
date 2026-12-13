@@ -15,10 +15,11 @@ usage() {
 geo [command]
 
   (none) | ui [PORT]  start the dashboard: train, run and inspect models in your browser (default port 8080)
-  all              setup, fetch, report, test: everything, in order (use this the first time)
+  all              setup, fetch, report, panel, test: everything, in order (use this the first time)
   setup            create .venv and install openpyxl, if missing
   fetch [SOURCE..] download the data (about 3 GB; existing files are kept). --dry-run to preview
   report           run every source through the country crosswalk (results/crosswalk_report.txt)
+  panel            build the country-year panel and its report (results/panel_report.txt)
   test             run the project's tests (use "test all" for the whole repository's)
   build            rebuild src/states.csv and src/codes.csv (only if you change the crosswalk)
   repl             a q prompt with the project loaded
@@ -42,12 +43,19 @@ ui() {
     exec "$q" app/dashboard.q -s 4 -port "$port"
 }
 
+# the panel: BACI reduced to country pairs first (once; skipped years already done), then the panel itself
+panel() {
+    "$q" "$proj/scripts/baci_dyads.q" -q
+    "$q" "$proj/experiments/geo_panel.q" -q
+}
+
 cmd="${1:-ui}"; shift || true
 case "$cmd" in
-    all)    setup; "$proj/scripts/fetch_geo.sh"; "$q" "$proj/experiments/geo_crosswalk.q" -q; "$q" tests/run.q -only geo -q ;;
+    all)    setup; "$proj/scripts/fetch_geo.sh"; "$q" "$proj/experiments/geo_crosswalk.q" -q; panel; "$q" tests/run.q -only geo -q ;;
     setup)  setup ;;
     fetch)  setup; "$proj/scripts/fetch_geo.sh" "$@" ;;
     report) "$q" "$proj/experiments/geo_crosswalk.q" -q ;;
+    panel)  panel ;;
     test)   if [[ "${1:-}" == all ]]; then "$q" tests/run.q -q; else "$q" tests/run.q -only geo -q; fi ;;
     build)  "$q" "$proj/scripts/build_crosswalk.q" -q ;;
     ui)     ui "$@" ;;
