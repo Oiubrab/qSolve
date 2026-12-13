@@ -283,6 +283,57 @@
     .t.eq[sc`a;3 2f];
     .t.eq[sc`b;7 1f];
     s:.qs.geo.scale[p;sc];
-    .t.eq[s`a;-1 -0.5 0 0.5 1 498.5];
+    .t.eq[s`a;-1 -0.5 0 0.5 1 10];   / the outlier is capped at 10
     .t.eq[s`b;6#0f];
+ }];
+
+.t.add[`geo_harness_scores;{
+    / ranks: ties share their average rank
+    .t.eq[.qs.geo.rank 3 1 2 2f;4 1 2.5 2.5];
+    / a perfect ranking scores AUC 1, a reversed one 0, a constant 0.5; null targets are dropped
+    ev:0 0 1 1 0n; yr:5#2000;
+    .t.near[(.qs.geo.eventScores[0.1 0.2 0.8 0.9 0.5;ev;yr;2])`auc;1f;1e-9];
+    .t.near[(.qs.geo.eventScores[0.9 0.8 0.2 0.1 0.5;ev;yr;2])`auc;0f;1e-9];
+    s:.qs.geo.eventScores[4#0.5;4#ev;4#yr;2];
+    .t.near[s`auc;0.5;1e-9];
+    .t.near[s`brier;0.25;1e-9];
+    .t.near[s`logLoss;log 2;1e-9];
+    / top-k: of the 2 riskiest each year, the share with the event, averaged over years
+    s:.qs.geo.eventScores[0.9 0.8 0.1 0.9 0.8 0.1;1 0 1 1 1 0f;2000 2000 2000 2001 2001 2001;2];
+    .t.near[s`topk;0.75;1e-9];
+    / calibration: equal bins sorted by prediction
+    c:.qs.geo.calibration[0.1 0.4 0.2 0.3;0 1 0 1f;2];
+    .t.eq[c`band;0 1];
+    .t.near[c`predicted;0.15 0.35;1e-9];
+    .t.eq[c`observed;0 1f];
+    .t.eq[c`rows;2 2];
+ }];
+
+.t.add[`geo_harness_ridge;{
+    / a noiseless line is recovered with a tiny penalty; a huge penalty leaves the mean
+    X:{[a] (a;a*a)} each 1f+til 20; Y:{[r] enlist 3+(2*r 0)-0.5*r 1} each X;
+    m:.qs.geo.ridge[X;Y;1e-12];
+    .t.near[first m 0;3f;1e-6];
+    .t.near[raze m 1;2 -0.5;1e-6];
+    .t.near[raze .qs.geo.ridgePredict[m;enlist 7 49f];3+14-24.5;1e-6];
+    m:.qs.geo.ridge[X;Y;1e9];
+    .t.near[first m 0;avg raze Y;1e-3];
+ }];
+
+.t.add[`geo_harness_design;{
+    p:.qs.geo.build .tgeo.world[];
+    d:.qs.geo.design p;
+    / a row per state-year that has the next year, from the first target year
+    .t.eq[count d;count select from p where year<2000];
+    .t.ok[all d[`ty]=1+d`year];
+    / the target is next year's change; the last-change input is this year's
+    r:first select from d where gwno=1, year=1995;
+    q:exec lpop from p where gwno=1, year within 1994 1996;
+    .t.near[r`d_lpop;q[2]-q 1;1e-9];
+    .t.near[r`l1_lpop;q[1]-q 0;1e-9];
+    / splits don't overlap and validation is the last 5 training years
+    sp:.qs.geo.split[update ty:year+1 from ([] year:1960+til 60);.qs.geo.splits 0];
+    .t.eq[max sp[`train]`ty;1984];
+    .t.eq[(min;max)@\:sp[`val]`ty;1985 1989];
+    .t.eq[(min;max)@\:sp[`test]`ty;1990 1999];
  }];

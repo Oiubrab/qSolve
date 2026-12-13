@@ -26,9 +26,9 @@ work: a panel of slow-moving series, where the persistence baseline won.
 - Don't push without asking.
 - Tests stay offline: anything that needs downloaded data skips itself when the data is missing.
 
-**Current status (2026-12-13):** in progress. **P0 and P1 are done**: sources fetched and hashed, the country
+**Current status (2026-12-13):** in progress. **P0, P1 and P2 are done**: sources fetched and hashed, the country
 crosswalk built, and the country-year panel built with its state vector, neighbour and partner features, events and
-hindsight check. P2, the baselines, is next. Since 2026-12-13 only sources a program can reach are core;
+hindsight check. **P2 is done**: the baselines and a PITF replica, in the README. P3, the world model, is next. Since 2026-12-13 only sources a program can reach are core;
 the GSDB and Laeven & Valencia are optional (P-D9). The owner answered P-Q1 to P-Q5 (section 4): every listed event
 type, BACI and IMF trade combined, SIPRI used (the repository stays non-commercial), and P0–P7 in scope.
 
@@ -280,12 +280,19 @@ never splice a predecessor's history onto a successor's.
 
 ### P2 — Baselines and the evaluation harness
 
-- [ ] **P2.1 `experiments/geo_baselines.q`.** All P-D5 baselines on all three rolling splits. State variables are
+- [x] **P2.1 `experiments/geo_baselines.q`.** All P-D5 baselines on all three rolling splits. State variables are
   scored per variable as MSE relative to "no change". Events are scored as in P-D7.
   *Accept:* one table per split in the README. This is the bar for everything after.
-- [ ] **P2.2 A PITF replica.** The four-variable logistic model on our own definitions, as a sanity check that our
+  *Done 2026-12-13:* tables in the README, calibration in `results/baselines_calibration.csv`. The linear model
+  beats no change on 16, 19 and 19 of 22 variables, strongly only on trends (population, urbanisation) and on
+  mean-reverting changes (growth, military spending). For events, a country's own shrunk rate is as good as the
+  all-inputs logistic model: coups AUC 0.76–0.79, onsets 0.70–0.83. Crises in 2000–09 are no better than chance.
+- [x] **P2.2 A PITF replica.** The four-variable logistic model on our own definitions, as a sanity check that our
   data behaves as the literature says.
   *Accept:* top-k and Brier scores in the same range as published, with the differences explained.
+  *Done 2026-12-13:* onset AUC 0.74–0.80, regime change 0.53–0.69, one year ahead over the full panel. Published
+  figures are case-control accuracy (about 80%), so the comparison is through AUC. The README explains the gaps:
+  no factionalism or discrimination measure, a wider regime-change event, and a lower onset threshold.
 
 ### P3 — The world model
 
@@ -444,3 +451,17 @@ yearly. Anything faster needs P8's event feeds.
   `exec a, b from t` gives a dictionary, not a list; `"f"$max a, b:...` inside one select failed with a misleading
   error, so cast after aggregating; `lj` with a keyed table that has no value columns fails with `'length`.
   Tests: 204 pass. Next: P2, the baselines.
+- 2026-12-13: **P2 done.** The harness in `geo.q`: `design` (137 inputs; targets are next year's changes and
+  events), `split`, `scaler`/`scale`, `ridge`, `fitLogistic`, `eventScores` (Brier, log loss, AUC, top-k) and
+  `calibration`. `experiments/geo_baselines.q` writes `results/baselines.txt`, per-split CSVs and the calibration
+  curves; `geo baselines` runs it. Findings:
+  - Scaled inputs are now capped at ±10. A few extreme rows had pulled the ridge fits around (military spending
+    −0.50 in the 1990s, now −0.41 and near 0 later).
+  - The all-inputs logistic model is not reliably better than the simple baselines, and is too cautious on onsets
+    at the top. P3's event model has to beat a country's own shrunk rate, which is a strong bar.
+  - Coups grew rarer (2.8% to 1.2%), so models trained on the past overpredict them later. P4 should show this.
+  - Military-spending jumps are predictable a little (AUC 0.64–0.69), so the event stays as it is for now.
+
+  q gotchas: `bin` is a keyword too; a test lambda mustn't use x, y or z as locals (the runner reads them as
+  arguments); `til` needs an integer.
+  Tests: 207 pass. Next: P3, the world model.

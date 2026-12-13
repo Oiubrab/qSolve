@@ -500,5 +500,105 @@
     q:{[v] v:asc v where not null v; n:count v; (v `long$0.25*n-1;med v;v `long$0.75*n-1)};
     cs!{[q;v] r:q v; i:r[2]-r 0; (r 1;$[i>0;i;1f])}[q] each t cs
  }
-/ apply a scaler: (v - median) % iqr, for each column it names
-.qs.geo.scale:{[p;sc] ![p;();0b;(key sc)!{[c;s] (%;(-;c;s 0);s 1)}'[key sc;value sc]]}
+/ apply a scaler: (v - median) % iqr, for each column it names, capped at +-10 so a few extreme rows (a new state's
+/ first-year swings, a hyperinflation) can't dominate a linear fit
+.qs.geo.clip:10f
+.qs.geo.scale:{[p;sc] ![p;();0b;(key sc)!{[c;s] (|;neg .qs.geo.clip;(&;.qs.geo.clip;(%;(-;c;s 0);s 1)))}'[key sc;value sc]]}
+
+/ ===============================================================================================================
+/ P2: the evaluation harness, shared by the baselines (P2) and the models (P3).
+/ -
+/ A row is a state at year t. Its inputs use the panel through year t; its targets are year t+1: the change in each
+/ state variable, and each event. ty (= t+1) is the target year, which places the row in a split.
+
+/ the rolling splits (P-D4): train on target years up to trainEnd (the last 5 of them are validation), test on
+/ testStart-testEnd
+.qs.geo.splits:([] name:`s1990s`s2000s`s2010s; trainEnd:1989 1999 2009; testStart:1990 2000 2010; testEnd:1999 2009 2025)
+/ the first target year used: WDI starts in 1960, and the inputs look back two years
+.qs.geo.firstTarget:1963
+
+/ the design table: gwno, year (t), ty, region, the inputs (.qs.geo.inputCols), and the targets:
+/   d_<v> next year's change in state variable v; ok_<v> 1 if both years' values were reported (only those are scored)
+/   y_<e> next year's event e (null if unknown)
+/ Rows need the same state in year t+1. Inputs: the state now (v), its last two changes (l1_<v>, l2_<v>), the pv_
+/ flags, the neighbour and partner averages and the counts.
+.qs.geo.design:{[p]
+    sv0:.qs.geo.stateVars[];
+    ev:(cols p) where (cols p) like "e_*";
+    byg:(enlist`gwno)!enlist`gwno;
+    p:`gwno`year xasc p;
+    l1:`$"l1_",/:string sv0; l2:`$"l2_",/:string sv0;
+    d:`$"d_",/:string sv0; ok:`$"ok_",/:string sv0; pv:`$"pv_",/:string sv0;
+    yv:`$"y_",/:2_'string ev;
+    / last two changes (0 where the state has no earlier year)
+    p:![p;();byg;l1!{(^;0f;(-;x;(prev;x)))} each sv0];
+    p:![p;();byg;l2!{(^;0f;(prev;(-;x;(prev;x))))} each sv0];
+    / targets from the next row, if it's the next year
+    p:update nxt:(next year)=year+1 by gwno from p;
+    p:![p;();byg;d!{(-;(next;x);x)} each sv0];
+    p:![p;();byg;ok!{[v;f] (&;(=;1f;f);(=;1f;(next;f)))}'[sv0;pv]];
+    p:![p;();byg;yv!{(next;x)} each ev];
+    p:select from p where nxt, (year+1)>=.qs.geo.firstTarget;
+    p:update ty:year+1 from p;
+    (`gwno`year`ty`region,.qs.geo.inputCols[p],d,ok,yv)#p
+ }
+/ the input columns of a panel or design table
+.qs.geo.inputCols:{[p]
+    sv0:.qs.geo.stateVars[];
+    c:sv0,(`$"l1_",/:string sv0),(`$"l2_",/:string sv0),(`$"pv_",/:string sv0),(`$"nb_",/:string sv0),(`$"tp_",/:string sv0),
+        `nbN`nbConflict`regionCoups`tpN`tpIMF;
+    c where c in cols p
+ }
+
+/ one split of a design table: `train`val`test tables (validation: the last 5 training target years)
+.qs.geo.split:{[d;s]
+    e:s`trainEnd; a:s`testStart; b:s`testEnd;
+    `train`val`test!(select from d where ty<=e-5; select from d where ty within (e-4;e); select from d where ty within (a;b))
+ }
+
+/ a matrix (list of rows) of columns cs of table t
+.qs.geo.mat:{[t;cs] "f"$flip t cs}
+
+/ ridge regression of every column of Y on X (with an unpenalised intercept): returns (intercept; weights), weights
+/ one row per input. lambda is relative to the number of rows.
+.qs.geo.ridge:{[X;Y;lambda]
+    mx:avg X; my:avg Y;
+    Xc:X-\:mx; Yc:Y-\:my;
+    k:count first X;
+    A:(flip[Xc] mmu Xc)+(lambda*count X)*{x=/:x} til k;
+    W:inv[A] mmu flip[Xc] mmu Yc;
+    (my-mx mmu W;W)
+ }
+.qs.geo.ridgePredict:{[m;X] (X mmu m 1)+\:m 0}
+
+/ event scores (P-D7) for probabilities pr against outcomes y (0/1), grouped by year for top-k:
+/ brier, logLoss, auc, and topk (of the k highest-risk states each year, the share that had the event)
+.qs.geo.eventScores:{[pr;y;yr;k]
+    w:where not null y; pr:pr w; y:y w; yr:yr w;
+    pc:0.0001|0.9999&pr;
+    brier:avg (pr-y) xexp 2;
+    ll:neg avg (y*log pc)+(1-y)*log 1-pc;
+    / AUC: the chance a random event row outranks a random non-event row (ties count half)
+    r:.qs.geo.rank pr; n1:sum y; n0:count[y]-n1;
+    auc:$[(n1>0) and n0>0; ((sum r where y=1)-n1*(n1+1)%2)%n1*n0; 0n];
+    tk:{[pr;y;yr;k;g] i:where yr=g; j:i k#idesc pr i; avg y j}[pr;y;yr;k] each distinct yr;
+    `brier`logLoss`auc`topk!(brier;ll;auc;avg tk)
+ }
+/ a calibration curve: rows sorted by predicted risk and cut into nb equal bins; each bin's mean prediction against
+/ the share that had the event. A calibrated model has the two columns close.
+.qs.geo.calibration:{[pr;y;nb]
+    w:where not null y; pr:pr w; y:y w; n:count y;
+    b:@[n#0;iasc pr;:;floor nb*(til n)%n];
+    0!select predicted:avg p, observed:avg o, rows:count i by band from ([] band:b; p:pr; o:"f"$y)
+ }
+/ ranks from 1, ties given their average rank
+.qs.geo.rank:{[v] o:iasc v; r:@[count[v]#0f;o;:;1f+til count v]; g:group v; (avg each r value g)(key g)?v}
+
+/ a logistic model (no hidden layer) or small MLP with the library, trained with early stopping on validation
+/ rows. X, Xv are matrices; y, yv vectors of 0/1. Returns the model.
+.qs.geo.fitLogistic:{[X;y;Xv;yv;hidden;l2;seed]
+    m:.qs.init[count first X;hidden,1;((count hidden)#`tanh),`sigmoid;seed];
+    o:`loss`optimiser`lr`epochs`batch`l2`patience`keepBest`verbose`seed!(`bce;`adam;0.003;200;128;l2;10;1b;0;seed);
+    (.qs.train[m;`X`Y`Xval`Yval!(X;enlist each "f"$y;Xv;enlist each "f"$yv);o])`model
+ }
+.qs.geo.predictProb:{[m;X] first each .qs.predict[m;X]}

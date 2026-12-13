@@ -201,6 +201,196 @@ synthetic world.
 What this check can't see is hindsight written into the sources themselves: V-Dem coded with knowledge of later
 years, and revised GDP. Decision P-D3 covers that, at model time.
 
+## Baselines: the bar to beat
+
+Before any network, `experiments/geo_baselines.q` scores the simple models every later result has to beat (P2,
+decisions P-D4, P-D5 and P-D7). Every model predicts year t+1 from what was known at year t. There are three
+splits by time. Each trains on target years from 1963 up to a cut-off, uses that period's last 5 years to choose
+settings, and is tested on the decade after.
+
+**State variables** are scored by skill against "no change": 1 − MSE/MSE(no change). Above 0 beats it, and 1 is
+perfect. Only rows where both years were reported count.
+- **Own mean** predicts the state's average level in training. It is far below 0 everywhere, because these series
+  move slowly and persistence is very hard to beat on levels.
+- **AR(1)** predicts next year's level from this year's, with one pooled fit per variable.
+- **Linear** is ridge regression of next year's change on all 137 inputs: the state, its last two changes, the
+  "reported" flags, and the neighbour and partner averages. The penalty is chosen on the validation years.
+
+Inputs are scaled by their training median and spread, then capped at ±10. Without the cap, a few extreme
+rows (hyperinflations, new states' first years) pulled the linear fits around: military spending scored −0.50
+in the 1990s.
+
+**Events** are scored for the next year. Each cell below gives AUC / Brier ×1000 / top-10 share:
+- **AUC** is the chance a country-year with the event ranks above one without it (0.5 is chance).
+- **Brier** is the mean squared error of the probability (lower is better).
+- **Top-10 share** is, of the 10 highest-risk countries each year, the share that had the event. A constant
+  prediction has no ranking, so its top-10 share is arbitrary.
+
+The event models:
+- **Base** is the training rate.
+- **Recent 10 y** gives one rate to countries with the event in the last 10 years and another to the rest.
+- **Own rate** is the country's training rate, shrunk toward the base rate with 5 pseudo-years.
+- **PITF-style** is a four-variable logistic model (see below).
+- **Logistic** is a logistic model on all inputs, early-stopped on validation.
+
+Bold marks the best model in each row: highest skill for state variables, highest AUC for events.
+Calibration curves (five bins by predicted risk: mean prediction against the observed rate) are in
+`results/baselines_calibration.csv`.
+
+### Train to 1989, test 1990–1999
+
+| Variable | Test rows | Own mean | AR(1) | Linear |
+|---|--:|--:|--:|--:|
+| lgdppc | 1786 | -43.22 | 0.01 | **0.13** |
+| growth | 1790 | 0.18 | **0.32** | 0.29 |
+| infl | 1790 | -1.19 | **0.11** | -0.00 |
+| trade | 1424 | -4.53 | **0.02** | -0.11 |
+| govDebt | 424 |  |  |  |
+| extDebt | 1046 | -10.36 | -0.06 | -0.01 |
+| milex | 1329 | -7.72 | **0.01** | -0.41 |
+| dmilex | 1245 | 0.27 | **0.38** | 0.37 |
+| popGrowth | 1841 | -0.28 | **0.06** | 0.02 |
+| lpop | 1856 | -468.04 | 0.34 | **0.61** |
+| urban | 1843 | -307.63 | 0.07 | **0.61** |
+| infantMort | 1833 | -141.94 | 0.29 | **0.34** |
+| lifeExp | 1843 | -21.52 | **0.02** | 0.01 |
+| electdem | 1648 | -18.51 | 0.02 | **0.12** |
+| libdem | 1638 | -20.72 | 0.01 | **0.11** |
+| regime | 1648 | -7.37 | 0.02 | **0.07** |
+| regimeAge | 1648 | -2.28 | 0.07 | **0.08** |
+| conflict | 1856 | -0.99 | 0.11 | **0.14** |
+| conflictAge | 1856 | -6.09 | **0.05** | 0.04 |
+| cinc | 1798 | -112.17 | -0.03 | **0.01** |
+| milper | 1750 | -20.46 | -0.06 | -0.03 |
+| coups5 | 1856 | -4.24 | **0.09** | 0.07 |
+
+| Event | Events / rows | Base | Recent 10 y | Own rate | PITF-style | Logistic |
+|---|--:|--:|--:|--:|--:|--:|
+| coup | 52 / 1856 | 0.50 / 28.0 / 0.01 | 0.67 / 27.4 / 0.03 | 0.76 / 28.9 / 0.06 | 0.77 / 27.7 / 0.09 | **0.78 / 26.7 / 0.15** |
+| onset | 85 / 1856 | 0.50 / 43.7 / 0.01 | 0.68 / 42.6 / 0.01 | 0.70 / 40.5 / 0.32 | 0.74 / 42.4 / 0.08 | **0.75 / 44.1 / 0.15** |
+| regimeChange | 120 / 1648 | 0.50 / 67.9 / 0.06 | 0.57 / 67.5 / 0.08 | 0.62 / 68.6 / 0.10 | **0.69 / 65.5 / 0.12** | 0.63 / 71.5 / 0.09 |
+| milexJump | 85 / 1292 | 0.50 / 61.9 / 0.04 | 0.62 / 60.8 / 0.09 | 0.65 / 61.9 / 0.16 | 0.66 / 61.4 / 0.13 | **0.69 / 63.8 / 0.20** |
+| crisis | 153 / 1856 | 0.50 / 76.5 / 0.05 | 0.55 / 76.0 / 0.09 | 0.59 / 77.0 / 0.11 | 0.60 / 76.0 / 0.08 | **0.64 / 79.5 / 0.11** |
+
+### Train to 1999, test 2000–2009
+
+| Variable | Test rows | Own mean | AR(1) | Linear |
+|---|--:|--:|--:|--:|
+| lgdppc | 1879 | -113.14 | 0.16 | **0.28** |
+| growth | 1887 | -0.25 | 0.30 | **0.33** |
+| infl | 1896 | -19.81 | **0.15** | 0.07 |
+| trade | 1586 | -10.17 | **0.02** | 0.01 |
+| govDebt | 369 | -7.48 | **0.02** | 0.00 |
+| extDebt | 1138 | -6.20 | -0.04 | -0.08 |
+| milex | 1478 | -11.28 | 0.00 | -0.01 |
+| dmilex | 1395 | 0.43 | **0.54** | 0.44 |
+| popGrowth | 1910 | -2.83 | -0.15 | -0.06 |
+| lpop | 1920 | -495.73 | 0.42 | **0.91** |
+| urban | 1910 | -385.87 | 0.29 | **0.92** |
+| infantMort | 1900 | -192.23 | 0.37 | **0.44** |
+| lifeExp | 1910 | -56.54 | **0.09** | 0.05 |
+| electdem | 1710 | -34.42 | 0.02 | **0.05** |
+| libdem | 1707 | -41.18 | 0.01 | **0.03** |
+| regime | 1710 | -10.75 | 0.02 | **0.06** |
+| regimeAge | 1710 | -3.71 | **0.04** | 0.04 |
+| conflict | 1922 | -0.91 | 0.12 | **0.17** |
+| conflictAge | 1922 | -10.62 | 0.01 | **0.05** |
+| cinc | 1919 | -82.95 | -0.03 | 0.00 |
+| milper | 1839 | -18.56 | -0.03 | 0.00 |
+| coups5 | 1922 | -7.01 | 0.08 | **0.12** |
+
+| Event | Events / rows | Base | Recent 10 y | Own rate | PITF-style | Logistic |
+|---|--:|--:|--:|--:|--:|--:|
+| coup | 28 / 1922 | 0.50 / 15.4 / 0.00 | 0.72 / 14.6 / 0.09 | 0.77 / 16.9 / 0.01 | 0.72 / 16.0 / 0.04 | **0.79 / 14.1 / 0.04** |
+| onset | 57 / 1922 | 0.50 / 29.0 / 0.03 | 0.74 / 27.8 / 0.09 | **0.78 / 27.4 / 0.17** | 0.75 / 28.3 / 0.13 | 0.77 / 28.1 / 0.13 |
+| regimeChange | 89 / 1710 | 0.50 / 49.4 / 0.04 | 0.67 / 48.3 / 0.02 | 0.61 / 51.4 / 0.08 | **0.68 / 48.6 / 0.08** | 0.61 / 49.8 / 0.07 |
+| milexJump | 83 / 1424 | 0.50 / 55.3 / 0.07 | 0.64 / 54.2 / 0.07 | 0.64 / 57.1 / 0.12 | **0.68 / 53.7 / 0.15** | 0.66 / 55.7 / 0.08 |
+| crisis | 63 / 1922 | 0.50 / 32.7 / 0.04 | 0.51 / 33.8 / 0.06 | **0.56 / 34.6 / 0.05** | 0.42 / 35.5 / 0.00 | 0.50 / 32.6 / 0.05 |
+
+### Train to 2009, test 2010–2025
+
+| Variable | Test rows | Own mean | AR(1) | Linear |
+|---|--:|--:|--:|--:|
+| lgdppc | 3024 | -139.70 | **0.08** | 0.01 |
+| growth | 3023 | 0.26 | **0.40** | 0.33 |
+| infl | 3042 | -2.79 | **0.10** | 0.01 |
+| trade | 2629 | -11.62 | **0.01** | -0.23 |
+| govDebt | 697 | -17.35 | -0.02 | **0.01** |
+| extDebt | 1769 | -22.15 | -0.01 | -0.23 |
+| milex | 2451 | -19.36 | -0.01 | 0.00 |
+| dmilex | 2350 | 0.45 | **0.52** | 0.46 |
+| popGrowth | 3100 | -1.27 | 0.09 | **0.12** |
+| lpop | 3115 | -949.94 | 0.28 | **0.79** |
+| urban | 3102 | -683.14 | 0.28 | **0.82** |
+| infantMort | 2893 | -244.35 | 0.11 | **0.17** |
+| lifeExp | 2908 | -31.96 | **0.04** | 0.03 |
+| electdem | 2782 | -25.46 | -0.02 | **0.07** |
+| libdem | 2782 | -25.51 | -0.02 | **0.07** |
+| regime | 2782 | -7.25 | 0.01 | **0.08** |
+| regimeAge | 2782 | -3.01 | **0.04** | 0.04 |
+| conflict | 3150 | -1.73 | 0.03 | **0.11** |
+| conflictAge | 3150 | -11.76 | -0.02 | **0.02** |
+| cinc | 2533 | -26.40 | 0.01 | **0.02** |
+| milper | 2470 | -22.77 | -0.02 | -0.04 |
+| coups5 | 3150 | -6.11 | **0.04** | 0.02 |
+
+| Event | Events / rows | Base | Recent 10 y | Own rate | PITF-style | Logistic |
+|---|--:|--:|--:|--:|--:|--:|
+| coup | 39 / 3150 | 0.50 / 12.9 / 0.00 | 0.69 / 12.2 / 0.08 | **0.78 / 13.5 / 0.06** | 0.76 / 13.0 / 0.03 | 0.73 / 12.2 / 0.04 |
+| onset | 121 / 3150 | 0.50 / 36.9 / 0.01 | 0.74 / 35.4 / 0.11 | **0.83 / 34.6 / 0.16** | 0.79 / 35.4 / 0.12 | 0.81 / 36.3 / 0.16 |
+| regimeChange | 164 / 2782 | 0.50 / 55.5 / 0.07 | **0.66 / 54.2 / 0.11** | 0.61 / 56.6 / 0.07 | 0.53 / 56.0 / 0.09 | 0.59 / 56.0 / 0.09 |
+| milexJump | 145 / 2373 | 0.50 / 57.5 / 0.05 | 0.62 / 56.6 / 0.07 | 0.59 / 60.0 / 0.12 | 0.62 / 57.1 / 0.15 | **0.64 / 56.9 / 0.16** |
+| crisis | 39 / 1574 | 0.50 / 25.1 / 0.01 | 0.60 / 24.9 / 0.06 | **0.71 / 25.1 / 0.10** | 0.56 / 25.9 / 0.04 | 0.59 / 25.9 / 0.04 |
+
+What the baselines say:
+- **Trends are predictable; levels are not.** Population and urbanisation follow smooth trends. The linear model
+  learns their momentum from the last changes and removes 60–90% of the no-change error. Growth and changes in
+  military spending revert towards normal, so AR(1) already takes out 30–55%. Democracy scores, conflict, trade,
+  debt and military size barely move from last year in a predictable way (skill 0.00–0.17). On trade, external
+  debt, military spending and military personnel, the linear model is worse than no change in at least one decade. The network in P3
+  has to beat these numbers variable by variable.
+- **A country's own past is the strongest single signal for events.** Own rate is the best or close to the best
+  for coups and conflict onsets in every decade (on AUC, Brier or top-10): AUC 0.76–0.79 for coups and 0.70–0.83 for onsets. The logistic
+  model on everything is not reliably better, and its Brier score is often worse than the base rate's. On
+  onsets it is too cautious: in 2010–2025 it gave the riskiest fifth of countries 4% where 10% had an onset.
+- **Coups grew rarer, and models trained on the past don't know it.** The coup rate fell from 2.8% (1990s) to
+  1.2% (2010s). The PITF-style model ranks coups well (AUC 0.72–0.77), but in the 2010s it predicts about three times
+  the observed rate overall, and too much in every fifth.
+- **Regime change and financial crises are hard.** Regime change reaches AUC 0.53–0.69. Crises are no better
+  than chance in 2000–2009 (the best is 0.56): the 2008 crisis hit rich countries with no recent history of
+  crises. For military-spending jumps the best model reaches AUC 0.64–0.69.
+
+### The PITF replica
+
+Goldstone et al. (2010) predicted political-instability onsets two years ahead from four variables: regime type
+(partial democracies with factionalism were most at risk), infant mortality relative to the world median, armed
+conflict in four or more neighbours, and state-led discrimination. In a case-control design, matching each onset
+with three stable country-years, they classified about 80% of both onsets and controls correctly.
+
+Our replica keeps the idea with the data we have:
+- **Regime type** comes from three dummies for the Regimes of the World categories.
+- **Infant mortality** is relative to the year's world median.
+- **Neighbours:** a dummy for any neighbour at war.
+
+It scores AUC 0.74–0.80 on conflict onsets and 0.53–0.69 on regime change, one year ahead, over every
+country-year. The published result isn't comparable, for these reasons:
+1. **Accuracy in a case-control sample is a different measure.** With three controls per case, 80% of both
+   classified correctly puts the ROC curve through (0.2, 0.8), so the AUC is about 0.8 or more, and partly
+   in-sample. On a full panel with a 3–5% event rate, the
+   same model's accuracy would be dominated by the controls.
+2. **We have no factionalism or discrimination measure.** Factionalism came from Polity IV, and discrimination
+   from Minorities at Risk; neither is automatable for us (P-D9). Goldstone et al. found factionalism to be the
+   strongest single factor. Without it, "partial democracy" is a weaker signal.
+3. **Different events.** PITF's onset joins civil wars, adverse regime changes, ethnic wars and genocides into one
+   event. Our regime change also counts democratic transitions, which PITF's variables aren't meant to predict.
+   That is why regime change scores lowest.
+4. **Our onset threshold is lower.** UCDP counts conflicts with 25 battle deaths a year, so many of our onsets are
+   small. PITF's civil wars needed 1,000 deaths, and its other onsets were similarly large.
+
+The replica behaves the way the literature says it should. Bad neighbourhoods, high infant mortality and
+in-between regimes rank onsets well above chance, and the replica is close to the full logistic model on most
+events. So the data is fit for the models that follow.
+
 ## Quick start
 
 Add `alias geo='<repo>/projects/geopolitics/geo'` to `~/.zshrc`, then:
@@ -220,6 +410,7 @@ q projects/geopolitics/scripts/build_crosswalk.q          # only to change the c
 q projects/geopolitics/experiments/geo_crosswalk.q        # the crosswalk report
 q projects/geopolitics/scripts/baci_dyads.q               # BACI to country pairs, once (about 3 minutes)
 q projects/geopolitics/experiments/geo_panel.q            # the panel and its report
+q projects/geopolitics/experiments/geo_baselines.q -s 4   # the baselines
 q tests/run.q -only geo                                   # the project's tests
 ```
 
@@ -230,7 +421,7 @@ projects/geopolitics/
   README.md       this file
   plans/          future/, inProgress/, completed/
   src/            geo.q (namespace .qs.geo); states.csv and codes.csv, the country crosswalk
-  experiments/    geo_crosswalk.q, geo_panel.q, then the studies
+  experiments/    geo_crosswalk.q, geo_panel.q, geo_baselines.q, then the studies
   scripts/        fetch_geo.sh, xlsx_csv.py, baci_dyads.q, build_crosswalk.q and its hand-checked tables
   tests/          offline tests, with small fixtures
   data/ results/ models/   git-ignored (data/raw: downloads; data/derived: BACI pairs and the panel)
