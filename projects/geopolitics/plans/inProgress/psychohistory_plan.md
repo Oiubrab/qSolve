@@ -27,7 +27,8 @@ work: a panel of slow-moving series, where the persistence baseline won.
 - Tests stay offline: anything that needs downloaded data skips itself when the data is missing.
 
 **Current status (2026-11-08):** in progress. **P0 is done** (sources checked, fetched and hashed; the country
-crosswalk built and checked). P1, the panel, is next. The owner answered P-Q1 to P-Q5 (section 4): every listed event
+crosswalk built and checked). P1, the panel, is next. Since 2026-12-13 only sources a program can reach are core;
+the GSDB and Laeven & Valencia are optional (P-D9). The owner answered P-Q1 to P-Q5 (section 4): every listed event
 type, BACI and IMF trade combined, SIPRI used (the repository stays non-commercial), and P0–P7 in scope.
 
 ---
@@ -111,6 +112,21 @@ A clear, well-measured null result is a valid outcome, as in FX.
 | Laeven & Valencia | banking, currency and sovereign-debt crises | 1970– | an economic event type |
 | *Later:* GDELT, ICEWS/POLECAT | coded news events: who did what to whom, and when | 1979– (GDELT) | P8 only |
 
+**Access tiers (P-D9, the owner, 2026-12-13).** The aim is a system that runs and reports on its own, so every
+source is tagged by how a program can get it:
+
+| Tier | Meaning | Sources (2026-12-13) |
+|---|---|---|
+| **A, API** | a documented web API, queried by a script | World Bank WDI and its archives, IMF IMTS, Our World in Data (V-Dem series), SIPRI arms (the site's backend), Voeten ideal points (Dataverse API) |
+| **B, scripted file** | a file at a public address, no login or form, re-checked by its hash | UCDP/PRIO, Correlates of War, Gleditsch & Ward, ATOP, BACI, UN Digital Library votes, SIPRI milex, Powell & Thyne |
+| **C, manual** | needs a person: a form, an email, a PDF typed in, or a source that has stopped updating | Global Sanctions Data Base (request form); Laeven & Valencia (the file stops at 2017, and the 2026 update is a PDF); the full V-Dem file (email form) |
+
+Tiers A and B are the **core**: everything the project needs must come from them. Tier C sources are **optional
+objects**: used when they're on disk, never required. Tier B counts as core because no person is involved, but many
+of its addresses name a version (`ucdp-prio-acd-261`, `pt_20260829`, `V202601`), so running unattended needs a step
+that finds the latest version (P9.1). If a source moves to a better tier (a tier-B source gains an API, or the GSDB
+publishes openly), the table is updated.
+
 **The country list is the hard part.** Countries split, merge and are renamed, for example the USSR, Yugoslavia,
 Czechoslovakia, the two Germanys, Sudan and South Sudan, and Yemen. The sources use different code systems:
 Correlates of War, Gleditsch & Ward, and ISO3.
@@ -131,6 +147,7 @@ never splice a predecessor's history onto a successor's.
 | P-D6 | **Missing values:** each input with gaps gets a 0/1 "present" flag next to it, and the value itself is filled with the country's last known value, or the year's world median if there is none. Missing *targets* are left out of that variable's score. If the state model needs masked targets in training, that's a library change, filed in the root `plans/`. | Gaps aren't random: weak states report less. The flag lets the model use that. |
 | P-D7 | **Event scores:** Brier score, log loss, calibration curves, and "top-k": of the 10 highest-risk countries each year, how many had the event. | Accuracy is meaningless at a 3% base rate. Top-k is the readable one. |
 | P-D8 | **Layout** as the other projects: `projects/geopolitics/src/geo.q` (namespace `.qs.geo`, home `.qs.geo.home`), `experiments/`, `scripts/fetch_geo.sh`, `tests/`, and git-ignored `data/`, `results/`, `models/`. | Same conventions as GW and markets; `tests/run.q` picks it up unchanged. |
+| P-D9 | **Core and optional sources** (owner, 2026-12-13). Only tier A and B sources (section 2) are core. Tier C sources are optional objects: each has a "present" check, and every stage runs, trains and is scored without them. When one is present it adds its event type or features, and results are reported both with and without it. Two of the six event types are optional: sanctions (GSDB) and economic crises (Laeven & Valencia). | The project should be able to run and report unattended, refreshed from services a program can reach. A source that needs a person can't be part of that loop. |
 
 ## 4. Questions for the owner (answered 2026-11-08)
 
@@ -155,6 +172,13 @@ never splice a predecessor's history onto a successor's.
    and is fetched by a script, as now.
 5. **P-Q5, how far to go. Answered: P0–P7, including the dashboard's World tab.** P8, event data, is still
    optional and would get its own plan.
+6. **P-Q6, sources and automation. Answered by the owner (2026-12-13):** the project should become a feature that
+   runs by itself and reports somewhere, so it is trained on services a program can reach. Any dataset that can't
+   be reached that way is kept as an optional object (P-D9). Statista was considered and not used: its API and MCP
+   server are a paid, credit-billed product, and its country series mostly republish the World Bank, IMF and SIPRI
+   data already fetched here from the source. MCP servers (World Bank Data360, UN System Data Commons, Google Data
+   Commons) belong in the reporting layer (P9.3), where an agent reads the results. The q pipeline calls the plain
+   web APIs underneath them.
 
 ## 5. Stages
 
@@ -199,6 +223,8 @@ never splice a predecessor's history onto a successor's.
 
 - [ ] **P1.1 Loaders in `src/geo.q`**, one per source, each returning a table keyed by country and year with the
   country code from the crosswalk. Tests use small fixture files in `tests/fixtures/`.
+  Each tier-C loader (P-D9) returns an empty table when its files are missing, and `.qs.geo.optional[]` lists which
+  optional sources are present. *Accept also:* the whole panel builds with every tier-C file absent.
 - [ ] **P1.2 State vector.** Choose about 20 continuous variables, each with a transform (log, growth rate or
   share) and a robust scaling fitted on the training years only. Proposed:
   - real GDP per head and its growth;
@@ -226,6 +252,9 @@ never splice a predecessor's history onto a successor's.
 - [ ] **P1.5 Event table.** For each event type from P-Q1, a 0/1 flag per country-year, with the onset rules
   written down (for example, a conflict "onset" after two or more inactive years).
   *Accept:* counts per decade printed and checked against the counts the sources publish.
+  The core event types are coups, conflict onset, changes of regime type and sharp rises in military spending.
+  Sanctions and economic crises are optional (P-D9): their columns exist only when their sources are present.
+  Economic crises stop at 2017 until someone enters the 2018–2025 crises from the 2026 PDF.
 
 ### P2 — Baselines and the evaluation harness
 
@@ -328,7 +357,24 @@ never splice a predecessor's history onto a successor's.
   - Look for an "escalation grammar": common sequences of event types before violent ones.
 
   This is a large data-engineering job, hundreds of millions of rows, so it only starts if P0–P5 have been fun.
-  It gets its own plan when it does.
+  It gets its own plan when it does. GDELT updates every 15 minutes, and UCDP publishes monthly candidate events,
+  so this is also the faster feed the unattended system (P9) would want.
+
+### P9 — Later: running unattended (owner, 2026-12-13)
+
+Out of scope until the owner starts it, like P8. Almost every core source updates once a year, so the core loop is
+yearly. Anything faster needs P8's event feeds.
+
+- [ ] **P9.1 Find the latest versions.** For each tier-B source whose address names a version, a check that finds
+  the newest one (from the source's download page or API) and fetches it. `fetch_geo.sh --unattended` fetches tiers
+  A and B only, never fails on a missing tier-C source, and reports which sources changed since the last run.
+- [ ] **P9.2 Scheduled refresh.** When a core source changes: rebuild the panel, rerun the crosswalk report, and
+  retrain and rescore the models. A new unknown code in the crosswalk report stops the run and asks for review,
+  rather than being dropped silently.
+- [ ] **P9.3 The report.** Each run writes a short report: what changed, this year's highest-risk countries per
+  event type with calibrated probabilities, the largest new surprises, and the scores against the baselines.
+  Where it is sent is decided later. An agent can also check the report against live data through MCP servers
+  (World Bank Data360, UN System Data Commons).
 
 ## Progress log
 
@@ -356,3 +402,7 @@ never splice a predecessor's history onto a successor's.
   gave `'nyi`); `read0` takes no offset, so read a header with `read1 (file;0;n)`; `ungroup` also expands string
   columns, so make names symbols first; and piping a q script into `head` stops it before it writes its files.
   Tests: 199 pass. Next: P1, the panel.
+- 2026-12-13: The owner set a new direction (P-Q6): the project should be able to run and report on its own, so
+  only sources a program can reach (tiers A and B) are core, and the rest are optional objects. Added: the access
+  tiers in section 2, decision P-D9, the optional-source rules in P1.1 and P1.5, and stage P9 (running unattended,
+  later). Statista was considered and not used. The GSDB request stays open as an optional extra. Next is still P1.

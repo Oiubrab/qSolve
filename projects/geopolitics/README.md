@@ -47,6 +47,11 @@ Every source was checked on 2026-11-08 (plan item P0.1). The data is git-ignored
 | Laeven & Valencia | banking, currency and sovereign-debt crises | 1970–2017 | 2020 (IMF Economic Review) | direct xlsx (Springer supplement) | free with citation |
 | Global Sanctions Data Base | sanctions cases and their type | 1949–2025 | R5 | *manual*: request form | no commercial use, no redistribution |
 
+**Core and optional sources.** The project is meant to run and report on its own one day, so only sources a
+program can reach are core: an API, or a public file at a fixed address. Sources that need a person are optional and
+used only when present: the GSDB (request form) and Laeven & Valencia (stops at 2017; its update is a PDF). Every
+stage works without them. See decision P-D9 in the plan.
+
 What changed from the plan's first table:
 - **UN votes come from the UN Digital Library.** Voeten's Dataverse entry now holds only ideal points and agreement
   scores, not the roll calls. The UN's file covers adopted resolutions only, not amendments or failed drafts.
